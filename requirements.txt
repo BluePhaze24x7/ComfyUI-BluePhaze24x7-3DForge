@@ -1,0 +1,6 @@
+# BluePhaze24x7 3D Forge has NO additional dependencies.
+# All nodes rely only on packages already bundled with ComfyUI:
+#   torch
+#   numpy
+#   Pillow
+# Do not pip install anything into ComfyUI's Python environment for this pack.
