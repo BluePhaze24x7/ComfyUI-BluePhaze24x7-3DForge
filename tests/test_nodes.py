@@ -87,6 +87,16 @@ class TestMaskCleanup(unittest.TestCase):
         self.assertEqual(float(masked[0, 60, 64].abs().sum()), 0.0)
         self.assertTrue(torch.allclose(masked[0, 30, 40], img[0, 30, 40]))
 
+    def test_strips_narrow_enclosed_pockets(self):
+        img, mask = self._scene()
+        img[:, 30:45, 85:87] = 0.97  # 2 px wide enclosed studio gap
+        img[:, 100, 60] = 0.97  # single-pixel enclosed studio pinhole
+        cleaned, _ = M["BP3D_MaskCleanup"]().cleanup(img, mask, True, 0.92, 0)
+        self.assertEqual(float(cleaned[0, 30:45, 85:87].max()), 0.0)
+        self.assertEqual(float(cleaned[0, 100, 60]), 0.0)
+        self.assertEqual(float(cleaned[0, 30:45, 84].min()), 1.0)  # neighbours untouched
+        self.assertEqual(float(cleaned[0, 90:93, 40:43].min()), 1.0)  # brighter-than-backdrop glint kept
+
     def test_no_strip_keeps_pocket(self):
         img, mask = self._scene()
         cleaned, _ = M["BP3D_MaskCleanup"]().cleanup(img, mask, False, 0.92, 0)

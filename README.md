@@ -15,8 +15,10 @@ Zero extra dependencies: everything runs on the `torch`, `numpy` and `Pillow` al
 
 - **Mask Cleanup** – strips white studio-background pockets (enclosed gaps between legs/capes plus any
   border-connected white the segmenter kept) using a vectorized torch flood fill, then erodes the
-  silhouette by `erode_px` to remove white halos. Pockets narrower than ~5 px (specular glints) are kept,
-  and stripping is skipped if it would remove most of the silhouette (white subjects).
+  silhouette by `erode_px` to remove white halos. Pockets of any width are stripped when their colour
+  matches the studio backdrop (measured from the border-connected white); subject whites that differ from
+  it, such as clipped specular glints, are kept. Stripping is skipped if it would remove most of the
+  silhouette (white subjects).
 - **Ortho View Align** – scales/centers the subject so its mask height is `target_height_fraction`
   (default 0.83, matching `CreateCameraInfo` ortho framing) of a square canvas. The image, mask and up to
   three PBR maps get the identical transform; unconnected PBR outputs are black canvases.

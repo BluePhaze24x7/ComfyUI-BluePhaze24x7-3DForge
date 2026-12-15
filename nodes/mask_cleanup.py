@@ -1,13 +1,17 @@
-from ._utils import border_connected, erode_mask, normalize_image, normalize_mask, open_mask, rgb_to_hsv
+import torch
 
-# Max per-channel deviation for an enclosed white pocket to count as studio background.
-_BG_COLOR_TOLERANCE = 0.08
+from ._utils import border_connected, erode_mask, normalize_image, normalize_mask, rgb_to_hsv
+
+# Per-channel colour tolerance around the measured studio backdrop: base slack plus the backdrop's own
+# spread (gradients/noise), capped so subject whites are not swallowed.
+_BG_TOLERANCE_MIN = 0.02
+_BG_TOLERANCE_MAX = 0.08
 # Neutral-white test: studio white is nearly unsaturated.
 _WHITE_MAX_SATURATION = 0.15
-# Pockets narrower than ~2*radius+1 px are treated as speculars/noise and kept.
-_POCKET_OPEN_RADIUS = 2
 # If stripping would remove more than this fraction of the silhouette, assume a white subject and skip.
 _MAX_STRIP_FRACTION = 0.6
+# Cap on backdrop samples used for the robust median/quantile estimate (torch.quantile size limit).
+_MAX_REF_SAMPLES = 1 << 20
 
 
 class BP3D_MaskCleanup:
@@ -46,14 +50,26 @@ class BP3D_MaskCleanup:
         return (cleaned, masked_image)
 
     @staticmethod
-    def _strip_white(image, mask, white_threshold):
+    def _backdrop_match(image, ref_pixels):
+        """Boolean [H, W]: pixels whose colour matches the studio backdrop sampled in ``ref_pixels``."""
+        if ref_pixels.shape[0] > _MAX_REF_SAMPLES:
+            step = -(-ref_pixels.shape[0] // _MAX_REF_SAMPLES)
+            ref_pixels = ref_pixels[::step]
+        ref = ref_pixels.median(dim=0).values
+        spread = torch.quantile((ref_pixels - ref).abs().amax(dim=-1), 0.95)
+        tol = float((spread + _BG_TOLERANCE_MIN).clamp(max=_BG_TOLERANCE_MAX))
+        return (image - ref).abs().amax(dim=-1) <= tol
+
+    @classmethod
+    def _strip_white(cls, image, mask, white_threshold):
         minc, _ = image.min(dim=-1)
         _, sat, _ = rgb_to_hsv(image)
-        white = ((minc >= white_threshold) & (sat <= _WHITE_MAX_SATURATION)).float()
-        white_core = open_mask(white, _POCKET_OPEN_RADIUS) > 0.5
-
-        outside_white = border_connected(white_core)
-        enclosed = white_core & ~outside_white
+        white = (minc >= white_threshold) & (sat <= _WHITE_MAX_SATURATION)
+        # The border-connected white is the visible studio backdrop; it only serves as the colour
+        # reference. Every white pixel (enclosed pockets of any width, or border-connected white the
+        # segmenter kept) is stripped iff it matches that backdrop colour, so subject whites that differ
+        # from it (e.g. clipped speculars brighter than the backdrop) survive regardless of size.
+        outside_white = border_connected(white)
 
         out = mask.clone()
         for i in range(image.shape[0]):
@@ -64,14 +80,12 @@ class BP3D_MaskCleanup:
 
             ref_pixels = image[i][outside_white[i]]
             if ref_pixels.shape[0] == 0:
-                ref_pixels = image[i][(m < 0.5) & white_core[i]]
-            pockets = enclosed[i]
+                ref_pixels = image[i][(m < 0.5) & white[i]]
+            strip = white[i]
             if ref_pixels.shape[0] > 0:
-                ref = ref_pixels.mean(dim=0)
-                close = (image[i] - ref).abs().amax(dim=-1) <= _BG_COLOR_TOLERANCE
-                pockets = pockets & close
+                strip = strip & cls._backdrop_match(image[i], ref_pixels)
 
-            strip = (pockets | outside_white[i]).float()
+            strip = strip.float()
             removed = float((m * strip).sum())
             if removed > _MAX_STRIP_FRACTION * area:
                 continue

@@ -139,10 +139,6 @@ def erode_mask(mask, px):
     return 1.0 - dilate_mask(1.0 - mask, px)
 
 
-def open_mask(mask, px):
-    return dilate_mask(erode_mask(mask, px), px)
-
-
 def _propagate(seed, region, max_iters, check_every=8):
     """Grow ``seed`` inside ``region`` (both [B,1,H,W] bool->float) until converged."""
     reached = seed * region
