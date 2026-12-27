@@ -1,0 +1,5455 @@
+{
+  "last_node_id": 91,
+  "last_link_id": 160,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "MarkdownNote",
+      "pos": [
+        0,
+        -315
+      ],
+      "size": [
+        810,
+        260
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "BluePhaze24x7 Commercial 3D PBR Pipeline ? D5 Face Protection (Experimental)",
+      "properties": {},
+      "widgets_values": [
+        "## ComfyUI-BluePhaze24x7-3DForge\n\n**Weight policy:** MIT / Apache-2.0 except CreativeML Open RAIL++-M (Marigold IID Appearance v1.1) and the Meta DINOv3 License (Direct3D conditioning encoder). Review both exceptions before commercial deployment.\n\n- Edit the front concept prompt, or load a square concept image and connect it as described in Group 1.\n- On 16 GB VRAM, use the 512 -> 1024 INT8 geometry cascade and single-view IID inference; close other GPU applications. Lower the 1024-pixel generation/bake sizes if you run out of memory.\n- Exports are saved under `ComfyUI/output/BluePhaze24x7/`."
+      ]
+    },
+    {
+      "id": 2,
+      "type": "MarkdownNote",
+      "pos": [
+        36,
+        68
+      ],
+      "size": [
+        650,
+        124
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "Stage guide",
+      "properties": {},
+      "widgets_values": [
+        "Use the front prompt, or unmute Load Image (Ctrl+M), choose a square image, and replace the image source on both `Encode front reference` and `Batch front, left` with its IMAGE output. Keep all four views square. Group 1 uses the 4B model, 22 Euler steps and CFG 4; views are generated separately to keep VRAM down."
+      ]
+    },
+    {
+      "id": 3,
+      "type": "UNETLoader",
+      "pos": [
+        36,
+        245
+      ],
+      "size": [
+        248,
+        113
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            3,
+            20,
+            33,
+            46
+          ]
+        }
+      ],
+      "title": "FLUX.2 Klein Base 4B",
+      "properties": {
+        "Node name for S&R": "UNETLoader",
+        "models": [
+          {
+            "name": "flux-2-klein-base-4b.safetensors",
+            "url": "https://huggingface.co/Comfy-Org/Flux-2-Klein-4B/resolve/main/split_files/diffusion_models/flux-2-klein-base-4b.safetensors",
+            "directory": "diffusion_models"
+          }
+        ]
+      },
+      "widgets_values": [
+        "flux-2-klein-base-4b.safetensors",
+        "default"
+      ]
+    },
+    {
+      "id": 4,
+      "type": "CLIPLoader",
+      "pos": [
+        36,
+        400
+      ],
+      "size": [
+        248,
+        134
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "CLIP",
+          "type": "CLIP",
+          "links": [
+            1,
+            2,
+            17,
+            30,
+            43
+          ]
+        }
+      ],
+      "title": "Klein 4B text encoder",
+      "properties": {
+        "Node name for S&R": "CLIPLoader",
+        "models": [
+          {
+            "name": "qwen_3_4b_fp4_flux2.safetensors",
+            "url": "https://huggingface.co/Comfy-Org/Flux-2-Klein-4B/resolve/main/split_files/text_encoders/qwen_3_4b_fp4_flux2.safetensors",
+            "directory": "text_encoders"
+          }
+        ]
+      },
+      "widgets_values": [
+        "qwen_3_4b_fp4_flux2.safetensors",
+        "flux2",
+        "default"
+      ]
+    },
+    {
+      "id": 5,
+      "type": "VAELoader",
+      "pos": [
+        36,
+        590
+      ],
+      "size": [
+        248,
+        92
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "VAE",
+          "type": "VAE",
+          "links": [
+            12,
+            14,
+            29,
+            42,
+            55
+          ]
+        }
+      ],
+      "title": "FLUX.2 VAE",
+      "properties": {
+        "Node name for S&R": "VAELoader",
+        "models": [
+          {
+            "name": "flux2-vae.safetensors",
+            "url": "https://huggingface.co/Comfy-Org/Flux-2-Klein-4B/resolve/main/split_files/vae/flux2-vae.safetensors",
+            "directory": "vae"
+          }
+        ]
+      },
+      "widgets_values": [
+        "flux2-vae.safetensors"
+      ]
+    },
+    {
+      "id": 6,
+      "type": "LoadImage",
+      "pos": [
+        36,
+        720
+      ],
+      "size": [
+        248,
+        134
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 2,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": []
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "title": "Optional concept image (connect manually)",
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "",
+        "image"
+      ]
+    },
+    {
+      "id": 7,
+      "type": "EmptyFlux2LatentImage",
+      "pos": [
+        36,
+        900
+      ],
+      "size": [
+        248,
+        134
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            10,
+            27,
+            40,
+            53
+          ]
+        }
+      ],
+      "title": "Square latent",
+      "properties": {
+        "Node name for S&R": "EmptyFlux2LatentImage"
+      },
+      "widgets_values": [
+        1024,
+        1024,
+        1
+      ]
+    },
+    {
+      "id": 8,
+      "type": "Flux2Scheduler",
+      "pos": [
+        36,
+        1060
+      ],
+      "size": [
+        248,
+        134
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "SIGMAS",
+          "type": "SIGMAS",
+          "links": [
+            9,
+            26,
+            39,
+            52
+          ]
+        }
+      ],
+      "title": "22 steps at 1024 square",
+      "properties": {
+        "Node name for S&R": "Flux2Scheduler"
+      },
+      "widgets_values": [
+        22,
+        1024,
+        1024
+      ]
+    },
+    {
+      "id": 9,
+      "type": "KSamplerSelect",
+      "pos": [
+        36,
+        1220
+      ],
+      "size": [
+        248,
+        92
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "SAMPLER",
+          "type": "SAMPLER",
+          "links": [
+            8,
+            25,
+            38,
+            51
+          ]
+        }
+      ],
+      "title": "Euler sampler",
+      "properties": {
+        "Node name for S&R": "KSamplerSelect"
+      },
+      "widgets_values": [
+        "euler"
+      ]
+    },
+    {
+      "id": 10,
+      "type": "CLIPTextEncode",
+      "pos": [
+        320,
+        250
+      ],
+      "size": [
+        255,
+        170
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            5,
+            15
+          ]
+        }
+      ],
+      "title": "Shared negative prompt",
+      "properties": {
+        "Node name for S&R": "CLIPTextEncode"
+      },
+      "widgets_values": [
+        "multiple subjects, cropped limbs, duplicate figures, perspective, cast shadow, scenery, text, skewed pose"
+      ]
+    },
+    {
+      "id": 11,
+      "type": "CLIPTextEncode",
+      "pos": [
+        320,
+        425
+      ],
+      "size": [
+        248,
+        170
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            4
+          ]
+        }
+      ],
+      "title": "Front prompt",
+      "properties": {
+        "Node name for S&R": "CLIPTextEncode"
+      },
+      "widgets_values": [
+        "Straight-on front view. One full-body stylized bronze-and-leather adventurer with a small glowing blue chest gem, orthographic camera, neutral A-pose, entire figure centered on a plain white background, flat neutral studio light, no cast shadows."
+      ]
+    },
+    {
+      "id": 12,
+      "type": "RandomNoise",
+      "pos": [
+        885,
+        570
+      ],
+      "size": [
+        248,
+        113
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "NOISE",
+          "type": "NOISE",
+          "links": [
+            6
+          ]
+        }
+      ],
+      "title": "Front seed",
+      "properties": {
+        "Node name for S&R": "RandomNoise"
+      },
+      "widgets_values": [
+        6001,
+        "fixed"
+      ]
+    },
+    {
+      "id": 13,
+      "type": "CFGGuider",
+      "pos": [
+        885,
+        425
+      ],
+      "size": [
+        248,
+        134
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 3
+        },
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 4
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 5
+        }
+      ],
+      "outputs": [
+        {
+          "name": "GUIDER",
+          "type": "GUIDER",
+          "links": [
+            7
+          ]
+        }
+      ],
+      "title": "Front CFG",
+      "properties": {
+        "Node name for S&R": "CFGGuider"
+      },
+      "widgets_values": [
+        4.0
+      ]
+    },
+    {
+      "id": 14,
+      "type": "SamplerCustomAdvanced",
+      "pos": [
+        1160,
+        425
+      ],
+      "size": [
+        248,
+        155
+      ],
+      "flags": {},
+      "order": 13,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "noise",
+          "type": "NOISE",
+          "link": 6
+        },
+        {
+          "name": "guider",
+          "type": "GUIDER",
+          "link": 7
+        },
+        {
+          "name": "sampler",
+          "type": "SAMPLER",
+          "link": 8
+        },
+        {
+          "name": "sigmas",
+          "type": "SIGMAS",
+          "link": 9
+        },
+        {
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 10
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output",
+          "type": "LATENT",
+          "links": [
+            11
+          ]
+        },
+        {
+          "name": "denoised_output",
+          "type": "LATENT",
+          "links": []
+        }
+      ],
+      "title": "Generate front",
+      "properties": {
+        "Node name for S&R": "SamplerCustomAdvanced"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 15,
+      "type": "VAEDecode",
+      "pos": [
+        1440,
+        425
+      ],
+      "size": [
+        248,
+        92
+      ],
+      "flags": {},
+      "order": 14,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 11
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 12
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            13,
+            56
+          ]
+        }
+      ],
+      "title": "Decode front",
+      "properties": {
+        "Node name for S&R": "VAEDecode"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 16,
+      "type": "VAEEncode",
+      "pos": [
+        1720,
+        425
+      ],
+      "size": [
+        248,
+        92
+      ],
+      "flags": {},
+      "order": 15,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "pixels",
+          "type": "IMAGE",
+          "link": 13
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 14
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            16,
+            19,
+            32,
+            45
+          ]
+        }
+      ],
+      "title": "Encode front reference",
+      "properties": {
+        "Node name for S&R": "VAEEncode"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 17,
+      "type": "ReferenceLatent",
+      "pos": [
+        610,
+        245
+      ],
+      "size": [
+        248,
+        92
+      ],
+      "flags": {},
+      "order": 16,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "conditioning",
+          "type": "CONDITIONING",
+          "link": 15
+        },
+        {
+          "name": "latent",
+          "type": "LATENT",
+          "link": 16
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            22,
+            35,
+            48
+          ]
+        }
+      ],
+      "title": "Shared negative reference",
+      "properties": {
+        "Node name for S&R": "ReferenceLatent"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 18,
+      "type": "CLIPTextEncode",
+      "pos": [
+        320,
+        805
+      ],
+      "size": [
+        248,
+        170
+      ],
+      "flags": {},
+      "order": 17,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 17
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            18
+          ]
+        }
+      ],
+      "title": "Left prompt",
+      "properties": {
+        "Node name for S&R": "CLIPTextEncode"
+      },
+      "widgets_values": [
+        "Turn only the camera 90 degrees to the subject's left side, facing its exact profile. Preserve design, proportions, pose, scale, materials and background."
+      ]
+    },
+    {
+      "id": 19,
+      "type": "ReferenceLatent",
+      "pos": [
+        610,
+        805
+      ],
+      "size": [
+        248,
+        92
+      ],
+      "flags": {},
+      "order": 18,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "conditioning",
+          "type": "CONDITIONING",
+          "link": 18
+        },
+        {
+          "name": "latent",
+          "type": "LATENT",
+          "link": 19
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            21
+          ]
+        }
+      ],
+      "title": "Left reference conditioning",
+      "properties": {
+        "Node name for S&R": "ReferenceLatent"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 20,
+      "type": "RandomNoise",
+      "pos": [
+        885,
+        950
+      ],
+      "size": [
+        248,
+        113
+      ],
+      "flags": {},
+      "order": 19,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "NOISE",
+          "type": "NOISE",
+          "links": [
+            23
+          ]
+        }
+      ],
+      "title": "Left seed",
+      "properties": {
+        "Node name for S&R": "RandomNoise"
+      },
+      "widgets_values": [
+        6102,
+        "fixed"
+      ]
+    },
+    {
+      "id": 21,
+      "type": "CFGGuider",
+      "pos": [
+        885,
+        805
+      ],
+      "size": [
+        248,
+        134
+      ],
+      "flags": {},
+      "order": 20,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 20
+        },
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 21
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 22
+        }
+      ],
+      "outputs": [
+        {
+          "name": "GUIDER",
+          "type": "GUIDER",
+          "links": [
+            24
+          ]
+        }
+      ],
+      "title": "Left CFG",
+      "properties": {
+        "Node name for S&R": "CFGGuider"
+      },
+      "widgets_values": [
+        4.0
+      ]
+    },
+    {
+      "id": 22,
+      "type": "SamplerCustomAdvanced",
+      "pos": [
+        1160,
+        805
+      ],
+      "size": [
+        248,
+        155
+      ],
+      "flags": {},
+      "order": 21,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "noise",
+          "type": "NOISE",
+          "link": 23
+        },
+        {
+          "name": "guider",
+          "type": "GUIDER",
+          "link": 24
+        },
+        {
+          "name": "sampler",
+          "type": "SAMPLER",
+          "link": 25
+        },
+        {
+          "name": "sigmas",
+          "type": "SIGMAS",
+          "link": 26
+        },
+        {
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 27
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output",
+          "type": "LATENT",
+          "links": [
+            28
+          ]
+        },
+        {
+          "name": "denoised_output",
+          "type": "LATENT",
+          "links": []
+        }
+      ],
+      "title": "Generate left",
+      "properties": {
+        "Node name for S&R": "SamplerCustomAdvanced"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 23,
+      "type": "VAEDecode",
+      "pos": [
+        1440,
+        805
+      ],
+      "size": [
+        248,
+        92
+      ],
+      "flags": {},
+      "order": 22,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 28
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 29
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            57
+          ]
+        }
+      ],
+      "title": "Decode left",
+      "properties": {
+        "Node name for S&R": "VAEDecode"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 24,
+      "type": "CLIPTextEncode",
+      "pos": [
+        320,
+        1185
+      ],
+      "size": [
+        248,
+        170
+      ],
+      "flags": {},
+      "order": 23,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 30
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            31
+          ]
+        }
+      ],
+      "title": "Back prompt",
+      "properties": {
+        "Node name for S&R": "CLIPTextEncode"
+      },
+      "widgets_values": [
+        "Turn only the camera 180 degrees to the subject's straight-on back. Preserve design, proportions, pose, scale, materials and background."
+      ]
+    },
+    {
+      "id": 25,
+      "type": "ReferenceLatent",
+      "pos": [
+        610,
+        1185
+      ],
+      "size": [
+        248,
+        92
+      ],
+      "flags": {},
+      "order": 24,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "conditioning",
+          "type": "CONDITIONING",
+          "link": 31
+        },
+        {
+          "name": "latent",
+          "type": "LATENT",
+          "link": 32
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            34
+          ]
+        }
+      ],
+      "title": "Back reference conditioning",
+      "properties": {
+        "Node name for S&R": "ReferenceLatent"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 26,
+      "type": "RandomNoise",
+      "pos": [
+        885,
+        1330
+      ],
+      "size": [
+        248,
+        113
+      ],
+      "flags": {},
+      "order": 25,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "NOISE",
+          "type": "NOISE",
+          "links": [
+            36
+          ]
+        }
+      ],
+      "title": "Back seed",
+      "properties": {
+        "Node name for S&R": "RandomNoise"
+      },
+      "widgets_values": [
+        6203,
+        "fixed"
+      ]
+    },
+    {
+      "id": 27,
+      "type": "CFGGuider",
+      "pos": [
+        885,
+        1185
+      ],
+      "size": [
+        248,
+        134
+      ],
+      "flags": {},
+      "order": 26,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 33
+        },
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 34
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 35
+        }
+      ],
+      "outputs": [
+        {
+          "name": "GUIDER",
+          "type": "GUIDER",
+          "links": [
+            37
+          ]
+        }
+      ],
+      "title": "Back CFG",
+      "properties": {
+        "Node name for S&R": "CFGGuider"
+      },
+      "widgets_values": [
+        4.0
+      ]
+    },
+    {
+      "id": 28,
+      "type": "SamplerCustomAdvanced",
+      "pos": [
+        1160,
+        1185
+      ],
+      "size": [
+        248,
+        155
+      ],
+      "flags": {},
+      "order": 27,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "noise",
+          "type": "NOISE",
+          "link": 36
+        },
+        {
+          "name": "guider",
+          "type": "GUIDER",
+          "link": 37
+        },
+        {
+          "name": "sampler",
+          "type": "SAMPLER",
+          "link": 38
+        },
+        {
+          "name": "sigmas",
+          "type": "SIGMAS",
+          "link": 39
+        },
+        {
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 40
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output",
+          "type": "LATENT",
+          "links": [
+            41
+          ]
+        },
+        {
+          "name": "denoised_output",
+          "type": "LATENT",
+          "links": []
+        }
+      ],
+      "title": "Generate back",
+      "properties": {
+        "Node name for S&R": "SamplerCustomAdvanced"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 29,
+      "type": "VAEDecode",
+      "pos": [
+        1440,
+        1185
+      ],
+      "size": [
+        248,
+        92
+      ],
+      "flags": {},
+      "order": 28,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 41
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 42
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            59
+          ]
+        }
+      ],
+      "title": "Decode back",
+      "properties": {
+        "Node name for S&R": "VAEDecode"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 30,
+      "type": "CLIPTextEncode",
+      "pos": [
+        320,
+        1565
+      ],
+      "size": [
+        248,
+        170
+      ],
+      "flags": {},
+      "order": 29,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 43
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            44
+          ]
+        }
+      ],
+      "title": "Right prompt",
+      "properties": {
+        "Node name for S&R": "CLIPTextEncode"
+      },
+      "widgets_values": [
+        "Turn only the camera 90 degrees to the subject's right side, facing its exact profile. Preserve design, proportions, pose, scale, materials and background."
+      ]
+    },
+    {
+      "id": 31,
+      "type": "ReferenceLatent",
+      "pos": [
+        610,
+        1565
+      ],
+      "size": [
+        248,
+        92
+      ],
+      "flags": {},
+      "order": 30,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "conditioning",
+          "type": "CONDITIONING",
+          "link": 44
+        },
+        {
+          "name": "latent",
+          "type": "LATENT",
+          "link": 45
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            47
+          ]
+        }
+      ],
+      "title": "Right reference conditioning",
+      "properties": {
+        "Node name for S&R": "ReferenceLatent"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 32,
+      "type": "RandomNoise",
+      "pos": [
+        885,
+        1710
+      ],
+      "size": [
+        248,
+        113
+      ],
+      "flags": {},
+      "order": 31,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "NOISE",
+          "type": "NOISE",
+          "links": [
+            49
+          ]
+        }
+      ],
+      "title": "Right seed",
+      "properties": {
+        "Node name for S&R": "RandomNoise"
+      },
+      "widgets_values": [
+        6304,
+        "fixed"
+      ]
+    },
+    {
+      "id": 33,
+      "type": "CFGGuider",
+      "pos": [
+        885,
+        1565
+      ],
+      "size": [
+        248,
+        134
+      ],
+      "flags": {},
+      "order": 32,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 46
+        },
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 47
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 48
+        }
+      ],
+      "outputs": [
+        {
+          "name": "GUIDER",
+          "type": "GUIDER",
+          "links": [
+            50
+          ]
+        }
+      ],
+      "title": "Right CFG",
+      "properties": {
+        "Node name for S&R": "CFGGuider"
+      },
+      "widgets_values": [
+        4.0
+      ]
+    },
+    {
+      "id": 34,
+      "type": "SamplerCustomAdvanced",
+      "pos": [
+        1160,
+        1565
+      ],
+      "size": [
+        248,
+        155
+      ],
+      "flags": {},
+      "order": 33,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "noise",
+          "type": "NOISE",
+          "link": 49
+        },
+        {
+          "name": "guider",
+          "type": "GUIDER",
+          "link": 50
+        },
+        {
+          "name": "sampler",
+          "type": "SAMPLER",
+          "link": 51
+        },
+        {
+          "name": "sigmas",
+          "type": "SIGMAS",
+          "link": 52
+        },
+        {
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 53
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output",
+          "type": "LATENT",
+          "links": [
+            54
+          ]
+        },
+        {
+          "name": "denoised_output",
+          "type": "LATENT",
+          "links": []
+        }
+      ],
+      "title": "Generate right",
+      "properties": {
+        "Node name for S&R": "SamplerCustomAdvanced"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 35,
+      "type": "VAEDecode",
+      "pos": [
+        1440,
+        1565
+      ],
+      "size": [
+        248,
+        92
+      ],
+      "flags": {},
+      "order": 34,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 54
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 55
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            61
+          ]
+        }
+      ],
+      "title": "Decode right",
+      "properties": {
+        "Node name for S&R": "VAEDecode"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 36,
+      "type": "ImageBatch",
+      "pos": [
+        1720,
+        800
+      ],
+      "size": [
+        248,
+        92
+      ],
+      "flags": {},
+      "order": 35,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image1",
+          "type": "IMAGE",
+          "link": 56
+        },
+        {
+          "name": "image2",
+          "type": "IMAGE",
+          "link": 57
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            58
+          ]
+        }
+      ],
+      "title": "Batch front, left",
+      "properties": {
+        "Node name for S&R": "ImageBatch"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 37,
+      "type": "ImageBatch",
+      "pos": [
+        1720,
+        920
+      ],
+      "size": [
+        248,
+        92
+      ],
+      "flags": {},
+      "order": 36,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image1",
+          "type": "IMAGE",
+          "link": 58
+        },
+        {
+          "name": "image2",
+          "type": "IMAGE",
+          "link": 59
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            60
+          ]
+        }
+      ],
+      "title": "Append back",
+      "properties": {
+        "Node name for S&R": "ImageBatch"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 38,
+      "type": "ImageBatch",
+      "pos": [
+        1720,
+        1040
+      ],
+      "size": [
+        248,
+        92
+      ],
+      "flags": {},
+      "order": 37,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image1",
+          "type": "IMAGE",
+          "link": 60
+        },
+        {
+          "name": "image2",
+          "type": "IMAGE",
+          "link": 61
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            63,
+            64,
+            100,
+            101,
+            107
+          ]
+        }
+      ],
+      "title": "Append right",
+      "properties": {
+        "Node name for S&R": "ImageBatch"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 39,
+      "type": "LoadBackgroundRemovalModel",
+      "pos": [
+        1720,
+        1185
+      ],
+      "size": [
+        248,
+        92
+      ],
+      "flags": {},
+      "order": 38,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "bg_model",
+          "type": "BACKGROUND_REMOVAL",
+          "links": [
+            62
+          ]
+        }
+      ],
+      "title": "BiRefNet v1 (MIT)",
+      "properties": {
+        "Node name for S&R": "LoadBackgroundRemovalModel",
+        "models": [
+          {
+            "name": "birefnet.safetensors",
+            "url": "https://huggingface.co/Comfy-Org/BiRefNet/resolve/main/background_removal/birefnet.safetensors",
+            "directory": "background_removal"
+          }
+        ]
+      },
+      "widgets_values": [
+        "birefnet.safetensors"
+      ]
+    },
+    {
+      "id": 40,
+      "type": "RemoveBackground",
+      "pos": [
+        2000,
+        1060
+      ],
+      "size": [
+        248,
+        113
+      ],
+      "flags": {},
+      "order": 39,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "bg_removal_model",
+          "type": "BACKGROUND_REMOVAL",
+          "link": 62
+        },
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 63
+        }
+      ],
+      "outputs": [
+        {
+          "name": "mask",
+          "type": "MASK",
+          "links": [
+            65
+          ]
+        }
+      ],
+      "title": "Segment four views",
+      "properties": {
+        "Node name for S&R": "RemoveBackground"
+      },
+      "widgets_values": [
+        1024
+      ]
+    },
+    {
+      "id": 41,
+      "type": "BP3D_MaskCleanup",
+      "pos": [
+        2000,
+        1250
+      ],
+      "size": [
+        248,
+        155
+      ],
+      "flags": {},
+      "order": 40,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 64
+        },
+        {
+          "name": "mask",
+          "type": "MASK",
+          "link": 65
+        }
+      ],
+      "outputs": [
+        {
+          "name": "cleaned_mask",
+          "type": "MASK",
+          "links": [
+            67,
+            69,
+            71,
+            73,
+            106,
+            108,
+            110
+          ]
+        },
+        {
+          "name": "masked_image",
+          "type": "IMAGE",
+          "links": [
+            66,
+            68,
+            70,
+            72
+          ]
+        }
+      ],
+      "title": "Clean four silhouettes",
+      "properties": {
+        "Node name for S&R": "BP3D_MaskCleanup"
+      },
+      "widgets_values": [
+        true,
+        0.92,
+        2
+      ]
+    },
+    {
+      "id": 42,
+      "type": "MarkdownNote",
+      "pos": [
+        2556,
+        68
+      ],
+      "size": [
+        650,
+        124
+      ],
+      "flags": {},
+      "order": 41,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "Stage guide",
+      "properties": {},
+      "widgets_values": [
+        "VecShape: 25 steps, 512 grid, front silhouette. Refine at 512 then 1024 with Direct3D 1.1 INT8, Euler/simple, 8 steps, CFG 4. Avoid pre-smoothing the coarse mesh. DINOv3 is a disclosed license exception. Keep 1536 out of the default run on 16 GB."
+      ]
+    },
+    {
+      "id": 43,
+      "type": "GetImageRangeFromBatch",
+      "pos": [
+        2556,
+        235
+      ],
+      "size": [
+        248,
+        134
+      ],
+      "flags": {},
+      "order": 42,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 66
+        },
+        {
+          "name": "masks",
+          "type": "MASK",
+          "link": 67
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            75,
+            79
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            76,
+            80
+          ]
+        }
+      ],
+      "title": "Front image and mask",
+      "properties": {
+        "Node name for S&R": "GetImageRangeFromBatch"
+      },
+      "widgets_values": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": 44,
+      "type": "GetImageRangeFromBatch",
+      "pos": [
+        2556,
+        385
+      ],
+      "size": [
+        248,
+        134
+      ],
+      "flags": {},
+      "order": 43,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 68
+        },
+        {
+          "name": "masks",
+          "type": "MASK",
+          "link": 69
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            81
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            82
+          ]
+        }
+      ],
+      "title": "Left image and mask",
+      "properties": {
+        "Node name for S&R": "GetImageRangeFromBatch"
+      },
+      "widgets_values": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": 45,
+      "type": "GetImageRangeFromBatch",
+      "pos": [
+        2556,
+        535
+      ],
+      "size": [
+        248,
+        134
+      ],
+      "flags": {},
+      "order": 44,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 70
+        },
+        {
+          "name": "masks",
+          "type": "MASK",
+          "link": 71
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            83
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            84
+          ]
+        }
+      ],
+      "title": "Back image and mask",
+      "properties": {
+        "Node name for S&R": "GetImageRangeFromBatch"
+      },
+      "widgets_values": [
+        2,
+        1
+      ]
+    },
+    {
+      "id": 46,
+      "type": "GetImageRangeFromBatch",
+      "pos": [
+        2556,
+        685
+      ],
+      "size": [
+        248,
+        134
+      ],
+      "flags": {},
+      "order": 45,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 72
+        },
+        {
+          "name": "masks",
+          "type": "MASK",
+          "link": 73
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            85
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            86
+          ]
+        }
+      ],
+      "title": "Right image and mask",
+      "properties": {
+        "Node name for S&R": "GetImageRangeFromBatch"
+      },
+      "widgets_values": [
+        3,
+        1
+      ]
+    },
+    {
+      "id": 47,
+      "type": "VecShapeModelLoader",
+      "pos": [
+        2556,
+        855
+      ],
+      "size": [
+        248,
+        92
+      ],
+      "flags": {},
+      "order": 46,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "vecshape_model",
+          "type": "VECSHAPE_MODEL",
+          "links": [
+            74
+          ]
+        }
+      ],
+      "title": "Load VecShape",
+      "properties": {
+        "Node name for S&R": "VecShapeModelLoader",
+        "models": [
+          {
+            "name": "config.json",
+            "url": "https://huggingface.co/wushuang98/VecShape/resolve/main/config.json",
+            "directory": "vecshape"
+          },
+          {
+            "name": "model_index.json",
+            "url": "https://huggingface.co/wushuang98/VecShape/resolve/main/model_index.json",
+            "directory": "vecshape"
+          },
+          {
+            "name": "config.json",
+            "url": "https://huggingface.co/wushuang98/VecShape/resolve/main/dit/config.json",
+            "directory": "vecshape/dit"
+          },
+          {
+            "name": "model.safetensors",
+            "url": "https://huggingface.co/wushuang98/VecShape/resolve/main/dit/model.safetensors",
+            "directory": "vecshape/dit"
+          },
+          {
+            "name": "config.json",
+            "url": "https://huggingface.co/wushuang98/VecShape/resolve/main/vae_decoder/config.json",
+            "directory": "vecshape/vae_decoder"
+          },
+          {
+            "name": "model.safetensors",
+            "url": "https://huggingface.co/wushuang98/VecShape/resolve/main/vae_decoder/model.safetensors",
+            "directory": "vecshape/vae_decoder"
+          }
+        ]
+      },
+      "widgets_values": [
+        "wushuang98/VecShape"
+      ]
+    },
+    {
+      "id": 48,
+      "type": "VecShapeImageToMesh",
+      "pos": [
+        2830,
+        235
+      ],
+      "size": [
+        248,
+        281
+      ],
+      "flags": {},
+      "order": 47,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "vecshape_model",
+          "type": "VECSHAPE_MODEL",
+          "link": 74
+        },
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 75
+        },
+        {
+          "name": "mask",
+          "type": "MASK",
+          "link": 76
+        }
+      ],
+      "outputs": [
+        {
+          "name": "mesh",
+          "type": "MESH",
+          "links": [
+            78
+          ]
+        },
+        {
+          "name": "conditioning_image",
+          "type": "IMAGE",
+          "links": []
+        }
+      ],
+      "title": "Coarse mesh from front",
+      "properties": {
+        "Node name for S&R": "VecShapeImageToMesh"
+      },
+      "widgets_values": [
+        6001,
+        "fixed",
+        25,
+        5.0,
+        4096,
+        "512",
+        0,
+        true
+      ]
+    },
+    {
+      "id": 49,
+      "type": "CLIPVisionLoader",
+      "pos": [
+        2830,
+        535
+      ],
+      "size": [
+        248,
+        92
+      ],
+      "flags": {},
+      "order": 48,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "CLIP_VISION",
+          "type": "CLIP_VISION",
+          "links": [
+            77
+          ]
+        }
+      ],
+      "title": "DINOv3 ViT-H (Meta license)",
+      "properties": {
+        "Node name for S&R": "CLIPVisionLoader",
+        "models": [
+          {
+            "name": "dino_v3_vit_h_bf16.safetensors",
+            "url": "https://huggingface.co/Comfy-Org/Direct3D-v3/resolve/main/clip_vision/dino_v3_vit_h_bf16.safetensors",
+            "directory": "clip_vision"
+          }
+        ]
+      },
+      "widgets_values": [
+        "dino_v3_vit_h_bf16.safetensors"
+      ]
+    },
+    {
+      "id": 50,
+      "type": "Direct3DV3Conditioning",
+      "pos": [
+        3104,
+        235
+      ],
+      "size": [
+        248,
+        281
+      ],
+      "flags": {},
+      "order": 49,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip_vision",
+          "type": "CLIP_VISION",
+          "link": 77
+        },
+        {
+          "name": "mesh",
+          "type": "MESH",
+          "link": 78
+        },
+        {
+          "name": "front_image",
+          "type": "IMAGE",
+          "link": 79
+        },
+        {
+          "name": "front_mask",
+          "type": "MASK",
+          "link": 80
+        },
+        {
+          "name": "left_image",
+          "type": "IMAGE",
+          "link": 81
+        },
+        {
+          "name": "left_mask",
+          "type": "MASK",
+          "link": 82
+        },
+        {
+          "name": "back_image",
+          "type": "IMAGE",
+          "link": 83
+        },
+        {
+          "name": "back_mask",
+          "type": "MASK",
+          "link": 84
+        },
+        {
+          "name": "right_image",
+          "type": "IMAGE",
+          "link": 85
+        },
+        {
+          "name": "right_mask",
+          "type": "MASK",
+          "link": 86
+        }
+      ],
+      "outputs": [
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "links": [
+            88,
+            91
+          ]
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "links": [
+            89
+          ]
+        },
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            90
+          ]
+        }
+      ],
+      "title": "Four-view stage 512",
+      "properties": {
+        "Node name for S&R": "Direct3DV3Conditioning"
+      },
+      "widgets_values": [
+        "512"
+      ]
+    },
+    {
+      "id": 51,
+      "type": "UNETLoader",
+      "pos": [
+        3380,
+        560
+      ],
+      "size": [
+        248,
+        113
+      ],
+      "flags": {},
+      "order": 50,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            87
+          ]
+        }
+      ],
+      "title": "Direct3D 1.1 INT8 512",
+      "properties": {
+        "Node name for S&R": "UNETLoader",
+        "models": [
+          {
+            "name": "direct3d_v3_1.1_512_int8_convrot.safetensors",
+            "url": "https://huggingface.co/Comfy-Org/Direct3D-v3/resolve/main/diffusion_models/direct3d_v3_1.1_512_int8_convrot.safetensors",
+            "directory": "diffusion_models"
+          }
+        ]
+      },
+      "widgets_values": [
+        "direct3d_v3_1.1_512_int8_convrot.safetensors",
+        "default"
+      ]
+    },
+    {
+      "id": 52,
+      "type": "KSampler",
+      "pos": [
+        3380,
+        250
+      ],
+      "size": [
+        248,
+        281
+      ],
+      "flags": {},
+      "order": 51,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 87
+        },
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 88
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 89
+        },
+        {
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 90
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            92
+          ]
+        }
+      ],
+      "title": "Refine 512",
+      "properties": {
+        "Node name for S&R": "KSampler"
+      },
+      "widgets_values": [
+        6001,
+        "fixed",
+        8,
+        4.0,
+        "euler",
+        "simple",
+        1.0
+      ]
+    },
+    {
+      "id": 53,
+      "type": "Direct3DV3UpsampleStage",
+      "pos": [
+        3654,
+        250
+      ],
+      "size": [
+        248,
+        134
+      ],
+      "flags": {},
+      "order": 52,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 91
+        },
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 92
+        }
+      ],
+      "outputs": [
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "links": [
+            94
+          ]
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "links": [
+            95
+          ]
+        },
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            96
+          ]
+        }
+      ],
+      "title": "Prepare 1024 refinement",
+      "properties": {
+        "Node name for S&R": "Direct3DV3UpsampleStage"
+      },
+      "widgets_values": [
+        "1024"
+      ]
+    },
+    {
+      "id": 54,
+      "type": "UNETLoader",
+      "pos": [
+        3930,
+        560
+      ],
+      "size": [
+        248,
+        113
+      ],
+      "flags": {},
+      "order": 53,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            93
+          ]
+        }
+      ],
+      "title": "Direct3D 1.1 INT8 1024",
+      "properties": {
+        "Node name for S&R": "UNETLoader",
+        "models": [
+          {
+            "name": "direct3d_v3_1.1_1024_int8_convrot.safetensors",
+            "url": "https://huggingface.co/Comfy-Org/Direct3D-v3/resolve/main/diffusion_models/direct3d_v3_1.1_1024_int8_convrot.safetensors",
+            "directory": "diffusion_models"
+          }
+        ]
+      },
+      "widgets_values": [
+        "direct3d_v3_1.1_1024_int8_convrot.safetensors",
+        "default"
+      ]
+    },
+    {
+      "id": 55,
+      "type": "KSampler",
+      "pos": [
+        3930,
+        250
+      ],
+      "size": [
+        248,
+        281
+      ],
+      "flags": {},
+      "order": 54,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 93
+        },
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 94
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 95
+        },
+        {
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 96
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            97
+          ]
+        }
+      ],
+      "title": "Refine 1024",
+      "properties": {
+        "Node name for S&R": "KSampler"
+      },
+      "widgets_values": [
+        6001,
+        "fixed",
+        8,
+        4.0,
+        "euler",
+        "simple",
+        1.0
+      ]
+    },
+    {
+      "id": 56,
+      "type": "Direct3DV3Decode",
+      "pos": [
+        3930,
+        710
+      ],
+      "size": [
+        248,
+        76
+      ],
+      "flags": {},
+      "order": 55,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 97
+        }
+      ],
+      "outputs": [
+        {
+          "name": "mesh",
+          "type": "MESH",
+          "links": [
+            98
+          ]
+        }
+      ],
+      "title": "Decode refined mesh",
+      "properties": {
+        "Node name for S&R": "Direct3DV3Decode"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 57,
+      "type": "WeldVertices",
+      "pos": [
+        3930,
+        835
+      ],
+      "size": [
+        248,
+        113
+      ],
+      "flags": {},
+      "order": 56,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "mesh",
+          "type": "MESH",
+          "link": 98
+        }
+      ],
+      "outputs": [
+        {
+          "name": "mesh",
+          "type": "MESH",
+          "links": [
+            99
+          ]
+        }
+      ],
+      "title": "Clean coincident mesh vertices",
+      "properties": {
+        "Node name for S&R": "WeldVertices"
+      },
+      "widgets_values": [
+        1e-05,
+        0.0
+      ]
+    },
+    {
+      "id": 58,
+      "type": "MeshSmoothNormals",
+      "pos": [
+        3930,
+        1000
+      ],
+      "size": [
+        248,
+        92
+      ],
+      "flags": {},
+      "order": 57,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "mesh",
+          "type": "MESH",
+          "link": 99
+        }
+      ],
+      "outputs": [
+        {
+          "name": "mesh",
+          "type": "MESH",
+          "links": [
+            114,
+            115
+          ]
+        }
+      ],
+      "title": "Normalize shading with hard edges",
+      "properties": {
+        "Node name for S&R": "MeshSmoothNormals"
+      },
+      "widgets_values": [
+        60
+      ]
+    },
+    {
+      "id": 59,
+      "type": "MarkdownNote",
+      "pos": [
+        4486,
+        68
+      ],
+      "size": [
+        650,
+        124
+      ],
+      "flags": {},
+      "order": 58,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "Stage guide",
+      "properties": {},
+      "widgets_values": [
+        "Marigold IID Appearance v1.1 runs four single-view passes (4 steps, up to 1024 pixels). Albedo is sRGB; metallic and roughness stay linear. The text encoder runs once for the empty prompt and returns to CPU, so about 2 GB of fp16 UNet+VAE stays on the GPU; other models are unloaded first. Camera order is unchanged."
+      ]
+    },
+    {
+      "id": 60,
+      "type": "MarkdownNote",
+      "pos": [
+        4486,
+        780
+      ],
+      "size": [
+        730,
+        200
+      ],
+      "flags": {},
+      "order": 59,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "Model downloads",
+      "properties": {},
+      "widgets_values": [
+        "Marigold needs three weight files in `ComfyUI/models/marigold/`; the Missing Models dialog lists each one. Browser downloads keep the upstream file names, so rename each file to the name shown in the dialog (the desktop app saves it under that name). VecShape is not listed in the dialog: Load VecShape downloads `wushuang98/VecShape` (MIT, about 17 GB) into `ComfyUI/models/vecshape/` on first run, plus `facebook/dinov2-large` (Apache-2.0) into the Hugging Face cache."
+      ]
+    },
+    {
+      "id": 61,
+      "type": "BP3D_MarigoldIID",
+      "pos": [
+        4486,
+        240
+      ],
+      "size": [
+        265,
+        200
+      ],
+      "flags": {},
+      "order": 60,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 100
+        }
+      ],
+      "outputs": [
+        {
+          "name": "albedo",
+          "type": "IMAGE",
+          "links": [
+            102
+          ]
+        },
+        {
+          "name": "metallic",
+          "type": "IMAGE",
+          "links": [
+            104
+          ]
+        },
+        {
+          "name": "roughness",
+          "type": "IMAGE",
+          "links": [
+            105
+          ]
+        }
+      ],
+      "title": "Marigold IID Appearance v1.1",
+      "properties": {
+        "Node name for S&R": "BP3D_MarigoldIID",
+        "models": [
+          {
+            "name": "marigold-iid-appearance-v1-1_unet_fp16.safetensors",
+            "url": "https://huggingface.co/prs-eth/marigold-iid-appearance-v1-1/resolve/main/unet/diffusion_pytorch_model.fp16.safetensors",
+            "directory": "marigold"
+          },
+          {
+            "name": "marigold-iid-appearance-v1-1_vae_fp16.safetensors",
+            "url": "https://huggingface.co/prs-eth/marigold-iid-appearance-v1-1/resolve/main/vae/diffusion_pytorch_model.fp16.safetensors",
+            "directory": "marigold"
+          },
+          {
+            "name": "marigold-iid-appearance-v1-1_text_encoder_fp16.safetensors",
+            "url": "https://huggingface.co/prs-eth/marigold-iid-appearance-v1-1/resolve/main/text_encoder/model.fp16.safetensors",
+            "directory": "marigold"
+          }
+        ]
+      },
+      "widgets_values": [
+        "marigold-iid-appearance-v1-1_unet_fp16.safetensors",
+        "marigold-iid-appearance-v1-1_vae_fp16.safetensors",
+        "marigold-iid-appearance-v1-1_text_encoder_fp16.safetensors",
+        4,
+        1024
+      ]
+    },
+    {
+      "id": 62,
+      "type": "BP3D_FrequencyDelight",
+      "pos": [
+        4763,
+        240
+      ],
+      "size": [
+        248,
+        134
+      ],
+      "flags": {},
+      "order": 61,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "raw_image",
+          "type": "IMAGE",
+          "link": 101
+        },
+        {
+          "name": "marigold_albedo",
+          "type": "IMAGE",
+          "link": 102
+        }
+      ],
+      "outputs": [
+        {
+          "name": "delit_albedo",
+          "type": "IMAGE",
+          "links": [
+            103,
+            109
+          ]
+        }
+      ],
+      "title": "Preserve high-frequency albedo",
+      "properties": {
+        "Node name for S&R": "BP3D_FrequencyDelight"
+      },
+      "widgets_values": [
+        0.35,
+        12.0
+      ]
+    },
+    {
+      "id": 63,
+      "type": "BP3D_PBRCalibrator",
+      "pos": [
+        5040,
+        240
+      ],
+      "size": [
+        248,
+        281
+      ],
+      "flags": {},
+      "order": 62,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "albedo",
+          "type": "IMAGE",
+          "link": 103
+        },
+        {
+          "name": "raw_metallic",
+          "type": "IMAGE",
+          "link": 104
+        },
+        {
+          "name": "raw_roughness",
+          "type": "IMAGE",
+          "link": 105
+        },
+        {
+          "name": "mask",
+          "type": "MASK",
+          "link": 106
+        }
+      ],
+      "outputs": [
+        {
+          "name": "calibrated_metallic",
+          "type": "IMAGE",
+          "links": [
+            111
+          ]
+        },
+        {
+          "name": "calibrated_roughness",
+          "type": "IMAGE",
+          "links": [
+            112
+          ]
+        }
+      ],
+      "title": "Calibrate metallic and roughness",
+      "properties": {
+        "Node name for S&R": "BP3D_PBRCalibrator"
+      },
+      "widgets_values": [
+        0.33,
+        0.28,
+        true,
+        0.7,
+        0.92,
+        0.26,
+        0.56
+      ]
+    },
+    {
+      "id": 64,
+      "type": "BP3D_EmissionExtractor",
+      "pos": [
+        5040,
+        620
+      ],
+      "size": [
+        248,
+        155
+      ],
+      "flags": {},
+      "order": 63,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 107
+        },
+        {
+          "name": "mask",
+          "type": "MASK",
+          "link": 108
+        }
+      ],
+      "outputs": [
+        {
+          "name": "emission_map",
+          "type": "IMAGE",
+          "links": [
+            113
+          ]
+        },
+        {
+          "name": "emission_mask",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "title": "Extract saturated emissive pixels",
+      "properties": {
+        "Node name for S&R": "BP3D_EmissionExtractor"
+      },
+      "widgets_values": [
+        0.72,
+        0.45,
+        1.0
+      ]
+    },
+    {
+      "id": 65,
+      "type": "MarkdownNote",
+      "pos": [
+        5691,
+        68
+      ],
+      "size": [
+        650,
+        124
+      ],
+      "flags": {},
+      "order": 64,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "Stage guide",
+      "properties": {},
+      "widgets_values": [
+        "Align all four maps with one silhouette transform (height fraction 0.83), then bake each map on the same four-camera orthographic orbit. Unwrap with 4-texel padding before baking. This Unwrap Mesh has no chart rotation switch. Emission exports separately; the GLB embeds base color, metallic and roughness."
+      ]
+    },
+    {
+      "id": 66,
+      "type": "BP3D_OrthoViewAlign",
+      "pos": [
+        5691,
+        240
+      ],
+      "size": [
+        248,
+        218
+      ],
+      "flags": {},
+      "order": 65,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 109
+        },
+        {
+          "name": "mask",
+          "type": "MASK",
+          "link": 110
+        },
+        {
+          "name": "pbr_map_1",
+          "type": "IMAGE",
+          "link": 111
+        },
+        {
+          "name": "pbr_map_2",
+          "type": "IMAGE",
+          "link": 112
+        },
+        {
+          "name": "pbr_map_3",
+          "type": "IMAGE",
+          "link": 113
+        }
+      ],
+      "outputs": [
+        {
+          "name": "aligned_image",
+          "type": "IMAGE",
+          "links": [
+            118,
+            142,
+            144,
+            146,
+            148
+          ]
+        },
+        {
+          "name": "aligned_mask",
+          "type": "MASK",
+          "links": [
+            143,
+            145,
+            147,
+            149
+          ]
+        },
+        {
+          "name": "aligned_pbr_1",
+          "type": "IMAGE",
+          "links": [
+            123
+          ]
+        },
+        {
+          "name": "aligned_pbr_2",
+          "type": "IMAGE",
+          "links": [
+            128
+          ]
+        },
+        {
+          "name": "aligned_pbr_3",
+          "type": "IMAGE",
+          "links": [
+            133
+          ]
+        }
+      ],
+      "title": "Align views and PBR maps together",
+      "properties": {
+        "Node name for S&R": "BP3D_OrthoViewAlign"
+      },
+      "widgets_values": [
+        0.83,
+        1024,
+        "black"
+      ]
+    },
+    {
+      "id": 67,
+      "type": "UnwrapMesh",
+      "pos": [
+        5691,
+        565
+      ],
+      "size": [
+        248,
+        155
+      ],
+      "flags": {},
+      "order": 66,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "mesh",
+          "type": "MESH",
+          "link": 114
+        }
+      ],
+      "outputs": [
+        {
+          "name": "mesh",
+          "type": "MESH",
+          "links": [
+            117,
+            122,
+            127,
+            132,
+            137
+          ]
+        }
+      ],
+      "title": "Pack UVs with 4-pixel padding",
+      "properties": {
+        "Node name for S&R": "UnwrapMesh"
+      },
+      "widgets_values": [
+        "pec",
+        1024,
+        4,
+        0.0002
+      ]
+    },
+    {
+      "id": 68,
+      "type": "CreateCameraInfo",
+      "pos": [
+        5691,
+        800
+      ],
+      "size": [
+        248,
+        302
+      ],
+      "flags": {},
+      "order": 67,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "mesh",
+          "type": "MESH",
+          "link": 115
+        }
+      ],
+      "outputs": [
+        {
+          "name": "camera_info",
+          "type": "LOAD3D_CAMERA",
+          "links": [
+            116
+          ]
+        }
+      ],
+      "title": "Frame the mesh orthographically",
+      "properties": {
+        "Node name for S&R": "CreateCameraInfo"
+      },
+      "widgets_values": [
+        "orbit",
+        0.0,
+        0.0,
+        4.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        35.0,
+        2.3,
+        "orthographic"
+      ]
+    },
+    {
+      "id": 69,
+      "type": "CreateCameraOrbit",
+      "pos": [
+        5970,
+        800
+      ],
+      "size": [
+        248,
+        155
+      ],
+      "flags": {},
+      "order": 68,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "camera_info",
+          "type": "LOAD3D_CAMERA",
+          "link": 116
+        }
+      ],
+      "outputs": [
+        {
+          "name": "camera_info",
+          "type": "LOAD3D_CAMERA",
+          "links": [
+            119,
+            124,
+            129,
+            134
+          ]
+        }
+      ],
+      "title": "Camera order: front, left, back, right",
+      "properties": {
+        "Node name for S&R": "CreateCameraOrbit"
+      },
+      "widgets_values": [
+        4,
+        360.0,
+        0.0,
+        "none"
+      ]
+    },
+    {
+      "id": 70,
+      "type": "BakeTextureFromViews",
+      "pos": [
+        6247,
+        240
+      ],
+      "size": [
+        248,
+        197
+      ],
+      "flags": {},
+      "order": 69,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "mesh",
+          "type": "MESH",
+          "link": 117
+        },
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 118
+        },
+        {
+          "name": "camera_info",
+          "type": "LOAD3D_CAMERA",
+          "link": 119
+        },
+        {
+          "name": "mask",
+          "type": "MASK",
+          "link": 120
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "links": [
+            121,
+            138
+          ]
+        },
+        {
+          "name": "confidence",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "title": "Project BaseColor atlas",
+      "properties": {
+        "Node name for S&R": "BakeTextureFromViews"
+      },
+      "widgets_values": [
+        1024,
+        4.0,
+        true
+      ]
+    },
+    {
+      "id": 71,
+      "type": "SaveImage",
+      "pos": [
+        6524,
+        240
+      ],
+      "size": [
+        248,
+        92
+      ],
+      "flags": {},
+      "order": 70,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 121
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": []
+        }
+      ],
+      "title": "Save BaseColor.png",
+      "properties": {
+        "Node name for S&R": "SaveImage"
+      },
+      "widgets_values": [
+        "BluePhaze24x7/FaceProtection_D5/BaseColor"
+      ]
+    },
+    {
+      "id": 72,
+      "type": "BakeTextureFromViews",
+      "pos": [
+        6247,
+        490
+      ],
+      "size": [
+        248,
+        197
+      ],
+      "flags": {},
+      "order": 71,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "mesh",
+          "type": "MESH",
+          "link": 122
+        },
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 123
+        },
+        {
+          "name": "camera_info",
+          "type": "LOAD3D_CAMERA",
+          "link": 124
+        },
+        {
+          "name": "mask",
+          "type": "MASK",
+          "link": 125
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "links": [
+            126,
+            139
+          ]
+        },
+        {
+          "name": "confidence",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "title": "Project Metallic atlas",
+      "properties": {
+        "Node name for S&R": "BakeTextureFromViews"
+      },
+      "widgets_values": [
+        1024,
+        4.0,
+        true
+      ]
+    },
+    {
+      "id": 73,
+      "type": "SaveImage",
+      "pos": [
+        6524,
+        490
+      ],
+      "size": [
+        248,
+        92
+      ],
+      "flags": {},
+      "order": 72,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 126
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": []
+        }
+      ],
+      "title": "Save Metallic.png",
+      "properties": {
+        "Node name for S&R": "SaveImage"
+      },
+      "widgets_values": [
+        "BluePhaze24x7/FaceProtection_D5/Metallic"
+      ]
+    },
+    {
+      "id": 74,
+      "type": "BakeTextureFromViews",
+      "pos": [
+        6247,
+        740
+      ],
+      "size": [
+        248,
+        197
+      ],
+      "flags": {},
+      "order": 73,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "mesh",
+          "type": "MESH",
+          "link": 127
+        },
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 128
+        },
+        {
+          "name": "camera_info",
+          "type": "LOAD3D_CAMERA",
+          "link": 129
+        },
+        {
+          "name": "mask",
+          "type": "MASK",
+          "link": 130
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "links": [
+            131,
+            140
+          ]
+        },
+        {
+          "name": "confidence",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "title": "Project Roughness atlas",
+      "properties": {
+        "Node name for S&R": "BakeTextureFromViews"
+      },
+      "widgets_values": [
+        1024,
+        4.0,
+        true
+      ]
+    },
+    {
+      "id": 75,
+      "type": "SaveImage",
+      "pos": [
+        6524,
+        740
+      ],
+      "size": [
+        248,
+        92
+      ],
+      "flags": {},
+      "order": 74,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 131
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": []
+        }
+      ],
+      "title": "Save Roughness.png",
+      "properties": {
+        "Node name for S&R": "SaveImage"
+      },
+      "widgets_values": [
+        "BluePhaze24x7/FaceProtection_D5/Roughness"
+      ]
+    },
+    {
+      "id": 76,
+      "type": "BakeTextureFromViews",
+      "pos": [
+        6247,
+        990
+      ],
+      "size": [
+        248,
+        197
+      ],
+      "flags": {},
+      "order": 75,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "mesh",
+          "type": "MESH",
+          "link": 132
+        },
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 133
+        },
+        {
+          "name": "camera_info",
+          "type": "LOAD3D_CAMERA",
+          "link": 134
+        },
+        {
+          "name": "mask",
+          "type": "MASK",
+          "link": 135
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "links": [
+            136
+          ]
+        },
+        {
+          "name": "confidence",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "title": "Project Emission atlas",
+      "properties": {
+        "Node name for S&R": "BakeTextureFromViews"
+      },
+      "widgets_values": [
+        1024,
+        4.0,
+        true
+      ]
+    },
+    {
+      "id": 77,
+      "type": "SaveImage",
+      "pos": [
+        6524,
+        990
+      ],
+      "size": [
+        248,
+        92
+      ],
+      "flags": {},
+      "order": 76,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 136
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": []
+        }
+      ],
+      "title": "Save Emission.png",
+      "properties": {
+        "Node name for S&R": "SaveImage"
+      },
+      "widgets_values": [
+        "BluePhaze24x7/FaceProtection_D5/Emission"
+      ]
+    },
+    {
+      "id": 78,
+      "type": "ApplyTextureToMesh",
+      "pos": [
+        6801,
+        240
+      ],
+      "size": [
+        248,
+        176
+      ],
+      "flags": {},
+      "order": 77,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "mesh",
+          "type": "MESH",
+          "link": 137
+        },
+        {
+          "name": "base_color",
+          "type": "IMAGE",
+          "link": 138
+        },
+        {
+          "name": "metallic",
+          "type": "IMAGE",
+          "link": 139
+        },
+        {
+          "name": "roughness",
+          "type": "IMAGE",
+          "link": 140
+        },
+        {
+          "name": "occlusion",
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "normal_map",
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "mesh",
+          "type": "MESH",
+          "links": [
+            141
+          ]
+        }
+      ],
+      "title": "Apply baked PBR textures",
+      "properties": {
+        "Node name for S&R": "ApplyTextureToMesh"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 79,
+      "type": "SaveGLB",
+      "pos": [
+        7078,
+        240
+      ],
+      "size": [
+        248,
+        92
+      ],
+      "flags": {},
+      "order": 78,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "mesh",
+          "type": "MESH,FILE_3D_GLB,FILE_3D_GLTF,FILE_3D_OBJ,FILE_3D_FBX,FILE_3D_STL,FILE_3D_USDZ,FILE_3D_PLY,FILE_3D_SPLAT,FILE_3D_SPZ,FILE_3D_KSPLAT,FILE_3D_SPLAT_ANY,FILE_3D_POINT_CLOUD_ANY,FILE_3D",
+          "link": 141
+        }
+      ],
+      "outputs": [],
+      "title": "Save textured GLB",
+      "properties": {
+        "Node name for S&R": "SaveGLB"
+      },
+      "widgets_values": [
+        "BluePhaze24x7/FaceProtection_D5/Asset"
+      ]
+    },
+    {
+      "id": 80,
+      "type": "GetImageRangeFromBatch",
+      "pos": [
+        5691,
+        1160
+      ],
+      "size": [
+        248,
+        134
+      ],
+      "flags": {},
+      "order": 79,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 142
+        },
+        {
+          "name": "masks",
+          "type": "MASK",
+          "link": 143
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": []
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            150
+          ]
+        }
+      ],
+      "title": "Front image and mask",
+      "properties": {
+        "Node name for S&R": "GetImageRangeFromBatch"
+      },
+      "widgets_values": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": 81,
+      "type": "GetImageRangeFromBatch",
+      "pos": [
+        5691,
+        1305
+      ],
+      "size": [
+        248,
+        134
+      ],
+      "flags": {},
+      "order": 80,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 144
+        },
+        {
+          "name": "masks",
+          "type": "MASK",
+          "link": 145
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": []
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            151
+          ]
+        }
+      ],
+      "title": "Front image and mask",
+      "properties": {
+        "Node name for S&R": "GetImageRangeFromBatch"
+      },
+      "widgets_values": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": 82,
+      "type": "GetImageRangeFromBatch",
+      "pos": [
+        5691,
+        1450
+      ],
+      "size": [
+        248,
+        134
+      ],
+      "flags": {},
+      "order": 81,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 146
+        },
+        {
+          "name": "masks",
+          "type": "MASK",
+          "link": 147
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": []
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            152
+          ]
+        }
+      ],
+      "title": "Front image and mask",
+      "properties": {
+        "Node name for S&R": "GetImageRangeFromBatch"
+      },
+      "widgets_values": [
+        2,
+        1
+      ]
+    },
+    {
+      "id": 83,
+      "type": "GetImageRangeFromBatch",
+      "pos": [
+        5691,
+        1595
+      ],
+      "size": [
+        248,
+        134
+      ],
+      "flags": {},
+      "order": 82,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 148
+        },
+        {
+          "name": "masks",
+          "type": "MASK",
+          "link": 149
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": []
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            153
+          ]
+        }
+      ],
+      "title": "Front image and mask",
+      "properties": {
+        "Node name for S&R": "GetImageRangeFromBatch"
+      },
+      "widgets_values": [
+        3,
+        1
+      ]
+    },
+    {
+      "id": 84,
+      "type": "SolidMask",
+      "pos": [
+        5970,
+        1160
+      ],
+      "size": [
+        230,
+        110
+      ],
+      "flags": {},
+      "order": 83,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            154
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SolidMask"
+      },
+      "widgets_values": [
+        1.0,
+        128,
+        120
+      ]
+    },
+    {
+      "id": 85,
+      "type": "FeatherMask",
+      "pos": [
+        6247,
+        1160
+      ],
+      "size": [
+        230,
+        135
+      ],
+      "flags": {},
+      "order": 84,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "mask",
+          "type": "MASK",
+          "link": 154
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            155
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "FeatherMask"
+      },
+      "widgets_values": [
+        12,
+        12,
+        12,
+        12
+      ]
+    },
+    {
+      "id": 86,
+      "type": "SolidMask",
+      "pos": [
+        5970,
+        1340
+      ],
+      "size": [
+        230,
+        110
+      ],
+      "flags": {},
+      "order": 85,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            156
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SolidMask"
+      },
+      "widgets_values": [
+        0.0,
+        1024,
+        1024
+      ]
+    },
+    {
+      "id": 87,
+      "type": "MaskComposite",
+      "pos": [
+        6524,
+        1160
+      ],
+      "size": [
+        250,
+        150
+      ],
+      "flags": {},
+      "order": 86,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "destination",
+          "type": "MASK",
+          "link": 156
+        },
+        {
+          "name": "source",
+          "type": "MASK",
+          "link": 155
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            157,
+            158
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MaskComposite"
+      },
+      "widgets_values": [
+        448,
+        106,
+        "add"
+      ]
+    },
+    {
+      "id": 88,
+      "type": "MaskComposite",
+      "pos": [
+        6524,
+        1390
+      ],
+      "size": [
+        250,
+        150
+      ],
+      "flags": {},
+      "order": 87,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "destination",
+          "type": "MASK",
+          "link": 151
+        },
+        {
+          "name": "source",
+          "type": "MASK",
+          "link": 157
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            159
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MaskComposite"
+      },
+      "widgets_values": [
+        0,
+        0,
+        "subtract"
+      ]
+    },
+    {
+      "id": 89,
+      "type": "MaskComposite",
+      "pos": [
+        6524,
+        1620
+      ],
+      "size": [
+        250,
+        150
+      ],
+      "flags": {},
+      "order": 88,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "destination",
+          "type": "MASK",
+          "link": 153
+        },
+        {
+          "name": "source",
+          "type": "MASK",
+          "link": 158
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            160
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MaskComposite"
+      },
+      "widgets_values": [
+        0,
+        0,
+        "subtract"
+      ]
+    },
+    {
+      "id": 90,
+      "type": "BatchMasksNode",
+      "pos": [
+        6801,
+        1450
+      ],
+      "size": [
+        250,
+        145
+      ],
+      "flags": {},
+      "order": 89,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "masks.mask0",
+          "type": "MASK",
+          "link": 150
+        },
+        {
+          "name": "masks.mask1",
+          "type": "MASK",
+          "link": 159
+        },
+        {
+          "name": "masks.mask2",
+          "type": "MASK",
+          "link": 152
+        },
+        {
+          "name": "masks.mask3",
+          "type": "MASK",
+          "link": 160
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            120,
+            125,
+            130,
+            135
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "BatchMasksNode"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 91,
+      "type": "MarkdownNote",
+      "pos": [
+        5691,
+        1810
+      ],
+      "size": [
+        1770,
+        220
+      ],
+      "flags": {},
+      "order": 90,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "D5 ? Optional Central-Face View Protection",
+      "properties": {},
+      "widgets_values": [
+        "### Editable, reversible face-protection test\n\nThe four masks are ordered **Front, Left, Back, Right**. A feathered 128?120 px region (x=448, y=106; 12 px feather) is removed from the Left and Right masks only; Front and Back remain unchanged. The defaults target the aligned 1024?1024 ranger views. Adjust the face-region `SolidMask` dimensions, `MaskComposite` x/y, and `FeatherMask` values to fit another subject. To bypass protection, reconnect `BP3D_OrthoViewAlign.aligned_mask` directly to all four `Bake Texture From Views` mask inputs. This experimental copy leaves the original template unchanged."
+      ]
+    }
+  ],
+  "links": [
+    [
+      1,
+      4,
+      0,
+      10,
+      0,
+      "CLIP"
+    ],
+    [
+      2,
+      4,
+      0,
+      11,
+      0,
+      "CLIP"
+    ],
+    [
+      3,
+      3,
+      0,
+      13,
+      0,
+      "MODEL"
+    ],
+    [
+      4,
+      11,
+      0,
+      13,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      5,
+      10,
+      0,
+      13,
+      2,
+      "CONDITIONING"
+    ],
+    [
+      6,
+      12,
+      0,
+      14,
+      0,
+      "NOISE"
+    ],
+    [
+      7,
+      13,
+      0,
+      14,
+      1,
+      "GUIDER"
+    ],
+    [
+      8,
+      9,
+      0,
+      14,
+      2,
+      "SAMPLER"
+    ],
+    [
+      9,
+      8,
+      0,
+      14,
+      3,
+      "SIGMAS"
+    ],
+    [
+      10,
+      7,
+      0,
+      14,
+      4,
+      "LATENT"
+    ],
+    [
+      11,
+      14,
+      0,
+      15,
+      0,
+      "LATENT"
+    ],
+    [
+      12,
+      5,
+      0,
+      15,
+      1,
+      "VAE"
+    ],
+    [
+      13,
+      15,
+      0,
+      16,
+      0,
+      "IMAGE"
+    ],
+    [
+      14,
+      5,
+      0,
+      16,
+      1,
+      "VAE"
+    ],
+    [
+      15,
+      10,
+      0,
+      17,
+      0,
+      "CONDITIONING"
+    ],
+    [
+      16,
+      16,
+      0,
+      17,
+      1,
+      "LATENT"
+    ],
+    [
+      17,
+      4,
+      0,
+      18,
+      0,
+      "CLIP"
+    ],
+    [
+      18,
+      18,
+      0,
+      19,
+      0,
+      "CONDITIONING"
+    ],
+    [
+      19,
+      16,
+      0,
+      19,
+      1,
+      "LATENT"
+    ],
+    [
+      20,
+      3,
+      0,
+      21,
+      0,
+      "MODEL"
+    ],
+    [
+      21,
+      19,
+      0,
+      21,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      22,
+      17,
+      0,
+      21,
+      2,
+      "CONDITIONING"
+    ],
+    [
+      23,
+      20,
+      0,
+      22,
+      0,
+      "NOISE"
+    ],
+    [
+      24,
+      21,
+      0,
+      22,
+      1,
+      "GUIDER"
+    ],
+    [
+      25,
+      9,
+      0,
+      22,
+      2,
+      "SAMPLER"
+    ],
+    [
+      26,
+      8,
+      0,
+      22,
+      3,
+      "SIGMAS"
+    ],
+    [
+      27,
+      7,
+      0,
+      22,
+      4,
+      "LATENT"
+    ],
+    [
+      28,
+      22,
+      0,
+      23,
+      0,
+      "LATENT"
+    ],
+    [
+      29,
+      5,
+      0,
+      23,
+      1,
+      "VAE"
+    ],
+    [
+      30,
+      4,
+      0,
+      24,
+      0,
+      "CLIP"
+    ],
+    [
+      31,
+      24,
+      0,
+      25,
+      0,
+      "CONDITIONING"
+    ],
+    [
+      32,
+      16,
+      0,
+      25,
+      1,
+      "LATENT"
+    ],
+    [
+      33,
+      3,
+      0,
+      27,
+      0,
+      "MODEL"
+    ],
+    [
+      34,
+      25,
+      0,
+      27,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      35,
+      17,
+      0,
+      27,
+      2,
+      "CONDITIONING"
+    ],
+    [
+      36,
+      26,
+      0,
+      28,
+      0,
+      "NOISE"
+    ],
+    [
+      37,
+      27,
+      0,
+      28,
+      1,
+      "GUIDER"
+    ],
+    [
+      38,
+      9,
+      0,
+      28,
+      2,
+      "SAMPLER"
+    ],
+    [
+      39,
+      8,
+      0,
+      28,
+      3,
+      "SIGMAS"
+    ],
+    [
+      40,
+      7,
+      0,
+      28,
+      4,
+      "LATENT"
+    ],
+    [
+      41,
+      28,
+      0,
+      29,
+      0,
+      "LATENT"
+    ],
+    [
+      42,
+      5,
+      0,
+      29,
+      1,
+      "VAE"
+    ],
+    [
+      43,
+      4,
+      0,
+      30,
+      0,
+      "CLIP"
+    ],
+    [
+      44,
+      30,
+      0,
+      31,
+      0,
+      "CONDITIONING"
+    ],
+    [
+      45,
+      16,
+      0,
+      31,
+      1,
+      "LATENT"
+    ],
+    [
+      46,
+      3,
+      0,
+      33,
+      0,
+      "MODEL"
+    ],
+    [
+      47,
+      31,
+      0,
+      33,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      48,
+      17,
+      0,
+      33,
+      2,
+      "CONDITIONING"
+    ],
+    [
+      49,
+      32,
+      0,
+      34,
+      0,
+      "NOISE"
+    ],
+    [
+      50,
+      33,
+      0,
+      34,
+      1,
+      "GUIDER"
+    ],
+    [
+      51,
+      9,
+      0,
+      34,
+      2,
+      "SAMPLER"
+    ],
+    [
+      52,
+      8,
+      0,
+      34,
+      3,
+      "SIGMAS"
+    ],
+    [
+      53,
+      7,
+      0,
+      34,
+      4,
+      "LATENT"
+    ],
+    [
+      54,
+      34,
+      0,
+      35,
+      0,
+      "LATENT"
+    ],
+    [
+      55,
+      5,
+      0,
+      35,
+      1,
+      "VAE"
+    ],
+    [
+      56,
+      15,
+      0,
+      36,
+      0,
+      "IMAGE"
+    ],
+    [
+      57,
+      23,
+      0,
+      36,
+      1,
+      "IMAGE"
+    ],
+    [
+      58,
+      36,
+      0,
+      37,
+      0,
+      "IMAGE"
+    ],
+    [
+      59,
+      29,
+      0,
+      37,
+      1,
+      "IMAGE"
+    ],
+    [
+      60,
+      37,
+      0,
+      38,
+      0,
+      "IMAGE"
+    ],
+    [
+      61,
+      35,
+      0,
+      38,
+      1,
+      "IMAGE"
+    ],
+    [
+      62,
+      39,
+      0,
+      40,
+      0,
+      "BACKGROUND_REMOVAL"
+    ],
+    [
+      63,
+      38,
+      0,
+      40,
+      1,
+      "IMAGE"
+    ],
+    [
+      64,
+      38,
+      0,
+      41,
+      0,
+      "IMAGE"
+    ],
+    [
+      65,
+      40,
+      0,
+      41,
+      1,
+      "MASK"
+    ],
+    [
+      66,
+      41,
+      1,
+      43,
+      0,
+      "IMAGE"
+    ],
+    [
+      67,
+      41,
+      0,
+      43,
+      1,
+      "MASK"
+    ],
+    [
+      68,
+      41,
+      1,
+      44,
+      0,
+      "IMAGE"
+    ],
+    [
+      69,
+      41,
+      0,
+      44,
+      1,
+      "MASK"
+    ],
+    [
+      70,
+      41,
+      1,
+      45,
+      0,
+      "IMAGE"
+    ],
+    [
+      71,
+      41,
+      0,
+      45,
+      1,
+      "MASK"
+    ],
+    [
+      72,
+      41,
+      1,
+      46,
+      0,
+      "IMAGE"
+    ],
+    [
+      73,
+      41,
+      0,
+      46,
+      1,
+      "MASK"
+    ],
+    [
+      74,
+      47,
+      0,
+      48,
+      0,
+      "VECSHAPE_MODEL"
+    ],
+    [
+      75,
+      43,
+      0,
+      48,
+      1,
+      "IMAGE"
+    ],
+    [
+      76,
+      43,
+      1,
+      48,
+      2,
+      "MASK"
+    ],
+    [
+      77,
+      49,
+      0,
+      50,
+      0,
+      "CLIP_VISION"
+    ],
+    [
+      78,
+      48,
+      0,
+      50,
+      1,
+      "MESH"
+    ],
+    [
+      79,
+      43,
+      0,
+      50,
+      2,
+      "IMAGE"
+    ],
+    [
+      80,
+      43,
+      1,
+      50,
+      3,
+      "MASK"
+    ],
+    [
+      81,
+      44,
+      0,
+      50,
+      4,
+      "IMAGE"
+    ],
+    [
+      82,
+      44,
+      1,
+      50,
+      5,
+      "MASK"
+    ],
+    [
+      83,
+      45,
+      0,
+      50,
+      6,
+      "IMAGE"
+    ],
+    [
+      84,
+      45,
+      1,
+      50,
+      7,
+      "MASK"
+    ],
+    [
+      85,
+      46,
+      0,
+      50,
+      8,
+      "IMAGE"
+    ],
+    [
+      86,
+      46,
+      1,
+      50,
+      9,
+      "MASK"
+    ],
+    [
+      87,
+      51,
+      0,
+      52,
+      0,
+      "MODEL"
+    ],
+    [
+      88,
+      50,
+      0,
+      52,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      89,
+      50,
+      1,
+      52,
+      2,
+      "CONDITIONING"
+    ],
+    [
+      90,
+      50,
+      2,
+      52,
+      3,
+      "LATENT"
+    ],
+    [
+      91,
+      50,
+      0,
+      53,
+      0,
+      "CONDITIONING"
+    ],
+    [
+      92,
+      52,
+      0,
+      53,
+      1,
+      "LATENT"
+    ],
+    [
+      93,
+      54,
+      0,
+      55,
+      0,
+      "MODEL"
+    ],
+    [
+      94,
+      53,
+      0,
+      55,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      95,
+      53,
+      1,
+      55,
+      2,
+      "CONDITIONING"
+    ],
+    [
+      96,
+      53,
+      2,
+      55,
+      3,
+      "LATENT"
+    ],
+    [
+      97,
+      55,
+      0,
+      56,
+      0,
+      "LATENT"
+    ],
+    [
+      98,
+      56,
+      0,
+      57,
+      0,
+      "MESH"
+    ],
+    [
+      99,
+      57,
+      0,
+      58,
+      0,
+      "MESH"
+    ],
+    [
+      100,
+      38,
+      0,
+      61,
+      0,
+      "IMAGE"
+    ],
+    [
+      101,
+      38,
+      0,
+      62,
+      0,
+      "IMAGE"
+    ],
+    [
+      102,
+      61,
+      0,
+      62,
+      1,
+      "IMAGE"
+    ],
+    [
+      103,
+      62,
+      0,
+      63,
+      0,
+      "IMAGE"
+    ],
+    [
+      104,
+      61,
+      1,
+      63,
+      1,
+      "IMAGE"
+    ],
+    [
+      105,
+      61,
+      2,
+      63,
+      2,
+      "IMAGE"
+    ],
+    [
+      106,
+      41,
+      0,
+      63,
+      3,
+      "MASK"
+    ],
+    [
+      107,
+      38,
+      0,
+      64,
+      0,
+      "IMAGE"
+    ],
+    [
+      108,
+      41,
+      0,
+      64,
+      1,
+      "MASK"
+    ],
+    [
+      109,
+      62,
+      0,
+      66,
+      0,
+      "IMAGE"
+    ],
+    [
+      110,
+      41,
+      0,
+      66,
+      1,
+      "MASK"
+    ],
+    [
+      111,
+      63,
+      0,
+      66,
+      2,
+      "IMAGE"
+    ],
+    [
+      112,
+      63,
+      1,
+      66,
+      3,
+      "IMAGE"
+    ],
+    [
+      113,
+      64,
+      0,
+      66,
+      4,
+      "IMAGE"
+    ],
+    [
+      114,
+      58,
+      0,
+      67,
+      0,
+      "MESH"
+    ],
+    [
+      115,
+      58,
+      0,
+      68,
+      0,
+      "MESH"
+    ],
+    [
+      116,
+      68,
+      0,
+      69,
+      0,
+      "LOAD3D_CAMERA"
+    ],
+    [
+      117,
+      67,
+      0,
+      70,
+      0,
+      "MESH"
+    ],
+    [
+      118,
+      66,
+      0,
+      70,
+      1,
+      "IMAGE"
+    ],
+    [
+      119,
+      69,
+      0,
+      70,
+      2,
+      "LOAD3D_CAMERA"
+    ],
+    [
+      120,
+      90,
+      0,
+      70,
+      3,
+      "MASK"
+    ],
+    [
+      121,
+      70,
+      0,
+      71,
+      0,
+      "IMAGE"
+    ],
+    [
+      122,
+      67,
+      0,
+      72,
+      0,
+      "MESH"
+    ],
+    [
+      123,
+      66,
+      2,
+      72,
+      1,
+      "IMAGE"
+    ],
+    [
+      124,
+      69,
+      0,
+      72,
+      2,
+      "LOAD3D_CAMERA"
+    ],
+    [
+      125,
+      90,
+      0,
+      72,
+      3,
+      "MASK"
+    ],
+    [
+      126,
+      72,
+      0,
+      73,
+      0,
+      "IMAGE"
+    ],
+    [
+      127,
+      67,
+      0,
+      74,
+      0,
+      "MESH"
+    ],
+    [
+      128,
+      66,
+      3,
+      74,
+      1,
+      "IMAGE"
+    ],
+    [
+      129,
+      69,
+      0,
+      74,
+      2,
+      "LOAD3D_CAMERA"
+    ],
+    [
+      130,
+      90,
+      0,
+      74,
+      3,
+      "MASK"
+    ],
+    [
+      131,
+      74,
+      0,
+      75,
+      0,
+      "IMAGE"
+    ],
+    [
+      132,
+      67,
+      0,
+      76,
+      0,
+      "MESH"
+    ],
+    [
+      133,
+      66,
+      4,
+      76,
+      1,
+      "IMAGE"
+    ],
+    [
+      134,
+      69,
+      0,
+      76,
+      2,
+      "LOAD3D_CAMERA"
+    ],
+    [
+      135,
+      90,
+      0,
+      76,
+      3,
+      "MASK"
+    ],
+    [
+      136,
+      76,
+      0,
+      77,
+      0,
+      "IMAGE"
+    ],
+    [
+      137,
+      67,
+      0,
+      78,
+      0,
+      "MESH"
+    ],
+    [
+      138,
+      70,
+      0,
+      78,
+      1,
+      "IMAGE"
+    ],
+    [
+      139,
+      72,
+      0,
+      78,
+      2,
+      "IMAGE"
+    ],
+    [
+      140,
+      74,
+      0,
+      78,
+      3,
+      "IMAGE"
+    ],
+    [
+      141,
+      78,
+      0,
+      79,
+      0,
+      "MESH"
+    ],
+    [
+      142,
+      66,
+      0,
+      80,
+      0,
+      "IMAGE"
+    ],
+    [
+      143,
+      66,
+      1,
+      80,
+      1,
+      "MASK"
+    ],
+    [
+      144,
+      66,
+      0,
+      81,
+      0,
+      "IMAGE"
+    ],
+    [
+      145,
+      66,
+      1,
+      81,
+      1,
+      "MASK"
+    ],
+    [
+      146,
+      66,
+      0,
+      82,
+      0,
+      "IMAGE"
+    ],
+    [
+      147,
+      66,
+      1,
+      82,
+      1,
+      "MASK"
+    ],
+    [
+      148,
+      66,
+      0,
+      83,
+      0,
+      "IMAGE"
+    ],
+    [
+      149,
+      66,
+      1,
+      83,
+      1,
+      "MASK"
+    ],
+    [
+      150,
+      80,
+      1,
+      90,
+      0,
+      "MASK"
+    ],
+    [
+      151,
+      81,
+      1,
+      88,
+      0,
+      "MASK"
+    ],
+    [
+      152,
+      82,
+      1,
+      90,
+      2,
+      "MASK"
+    ],
+    [
+      153,
+      83,
+      1,
+      89,
+      0,
+      "MASK"
+    ],
+    [
+      154,
+      84,
+      0,
+      85,
+      0,
+      "MASK"
+    ],
+    [
+      155,
+      85,
+      0,
+      87,
+      1,
+      "MASK"
+    ],
+    [
+      156,
+      86,
+      0,
+      87,
+      0,
+      "MASK"
+    ],
+    [
+      157,
+      87,
+      0,
+      88,
+      1,
+      "MASK"
+    ],
+    [
+      158,
+      87,
+      0,
+      89,
+      1,
+      "MASK"
+    ],
+    [
+      159,
+      88,
+      0,
+      90,
+      1,
+      "MASK"
+    ],
+    [
+      160,
+      89,
+      0,
+      90,
+      3,
+      "MASK"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "title": "Group 1: Input & 4-View Turnaround Generation",
+      "bounding": [
+        0,
+        0,
+        2480,
+        2060
+      ],
+      "color": "#266b80",
+      "font_size": 26,
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "Group 2: Commercial-Safe 3D Geometry",
+      "bounding": [
+        2520,
+        0,
+        1890,
+        2060
+      ],
+      "color": "#596d39",
+      "font_size": 26,
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "Group 3: Camera-Space PBR Decomposition & Calibration",
+      "bounding": [
+        4450,
+        0,
+        1165,
+        2060
+      ],
+      "color": "#8a5942",
+      "font_size": 26,
+      "flags": {}
+    },
+    {
+      "id": 4,
+      "title": "Group 4: Aligned 4-View Texture Projection & Export",
+      "bounding": [
+        5655,
+        0,
+        1850,
+        2060
+      ],
+      "color": "#675287",
+      "font_size": 26,
+      "flags": {}
+    }
+  ],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.22,
+      "offset": [
+        80,
+        410
+      ]
+    }
+  },
+  "version": 0.4
+}

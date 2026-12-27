@@ -33,9 +33,9 @@ class BP3D_MaskCleanup:
             "required": {
                 "image": ("IMAGE",),
                 "mask": ("MASK",),
-                "strip_enclosed_white": ("BOOLEAN", {"default": True}),
-                "white_threshold": ("FLOAT", {"default": 0.92, "min": 0.50, "max": 1.00, "step": 0.01}),
-                "erode_px": ("INT", {"default": 2, "min": 0, "max": 16, "step": 1}),
+                "strip_enclosed_white": ("BOOLEAN", {"default": True, "tooltip": "Remove white studio-background pockets trapped inside silhouettes (auto-skipped on mostly white subjects)."}),
+                "white_threshold": ("FLOAT", {"default": 0.92, "min": 0.50, "max": 1.00, "step": 0.01, "tooltip": "Minimum RGB brightness to treat as studio white; lower if off-white pockets remain, raise if light armor is clipped."}),
+                "erode_px": ("INT", {"default": 2, "min": 0, "max": 16, "step": 1, "tooltip": "Mask erosion in pixels: 2 kills white edge halos cleanly; higher values thin out fine straps or hair."}),
             }
         }
 

@@ -1,0 +1,34 @@
+name: Publish to Comfy Registry
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify tag matches pyproject.toml version
+        run: |
+          python -c '
+          import os, tomllib
+          tag_ver = os.environ["GITHUB_REF_NAME"].lstrip("v")
+          with open("pyproject.toml", "rb") as f:
+              pkg_ver = tomllib.load(f)["project"]["version"]
+          assert tag_ver == pkg_ver, f"Tag {tag_ver!r} != pyproject.toml {pkg_ver!r}"
+          print(f"Verified version {pkg_ver}")
+          '
+      - name: Run workflow validation gate
+        run: python -m unittest tests.test_validate_workflow -v
+      - name: Publish node to Comfy Registry
+        uses: Comfy-Org/publish-node-action@main
+        with:
+          personal_access_token: ${{ secrets.REGISTRY_ACCESS_TOKEN }}

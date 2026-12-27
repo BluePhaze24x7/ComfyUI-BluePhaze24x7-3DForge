@@ -29,8 +29,8 @@ class BP3D_FrequencyDelight:
             "required": {
                 "raw_image": ("IMAGE",),
                 "marigold_albedo": ("IMAGE",),
-                "low_freq_blend": ("FLOAT", {"default": 0.35, "min": 0.0, "max": 1.0, "step": 0.01}),
-                "blur_radius": ("FLOAT", {"default": 12.0, "min": 1.0, "max": 64.0, "step": 0.5}),
+                "low_freq_blend": ("FLOAT", {"default": 0.35, "min": 0.0, "max": 1.0, "step": 0.01, "tooltip": "Share of Marigold's delit low frequencies (0.35 balanced; higher lifts baked shadows more but can flatten contrast)."}),
+                "blur_radius": ("FLOAT", {"default": 12.0, "min": 1.0, "max": 64.0, "step": 0.5, "tooltip": "Gaussian sigma separating low-frequency lighting from high-frequency surface detail."}),
             }
         }
 
@@ -70,9 +70,9 @@ class BP3D_PBRCalibrator:
                 "raw_metallic": ("IMAGE",),
                 "raw_roughness": ("IMAGE",),
                 "mask": ("MASK",),
-                "bg_metallic_floor": ("FLOAT", {"default": 0.33, "min": -1.0, "max": 0.9, "step": 0.01}),
-                "dielectric_sat_threshold": ("FLOAT", {"default": 0.28, **rng}),
-                "protect_gold_hue": ("BOOLEAN", {"default": True}),
+                "bg_metallic_floor": ("FLOAT", {"default": 0.33, "min": -1.0, "max": 0.9, "step": 0.01, "tooltip": "Bias subtracted from metallic: 0.33 for Marigold IID, -1.0 auto-estimates from background, 0.0 for TRELLIS.2 O-Voxel PBR."}),
+                "dielectric_sat_threshold": ("FLOAT", {"default": 0.28, **rng, "tooltip": "Saturation above which non-gold pixels are suppressed toward 0 metallic (cloth/leather/wood)."}),
+                "protect_gold_hue": ("BOOLEAN", {"default": True, "tooltip": "Preserve warm yellow/orange hues (gold, brass, copper) from dielectric metallic suppression."}),
                 "cloth_roughness_min": ("FLOAT", {"default": 0.70, **rng}),
                 "cloth_roughness_max": ("FLOAT", {"default": 0.92, **rng}),
                 "metal_roughness_min": ("FLOAT", {"default": 0.26, **rng}),

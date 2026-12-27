@@ -47,10 +47,12 @@ class TestRegistration(unittest.TestCase):
     def test_mappings_names_and_categories(self):
         expected = {
             "BP3D_MaskCleanup": ("Mask Cleanup (BluePhaze24x7)", "BluePhaze24x7 3D/Masking"),
+            "BP3D_MarigoldIID": ("Marigold IID Appearance (BluePhaze24x7)", "BluePhaze24x7 3D/PBR"),
             "BP3D_OrthoViewAlign": ("Ortho View Align (BluePhaze24x7)", "BluePhaze24x7 3D/Alignment"),
             "BP3D_FrequencyDelight": ("Frequency-Separated Delight (BluePhaze24x7)", "BluePhaze24x7 3D/PBR"),
             "BP3D_PBRCalibrator": ("PBR Metallic & Roughness Calibrator (BluePhaze24x7)", "BluePhaze24x7 3D/PBR"),
             "BP3D_EmissionExtractor": ("Emission Extractor (BluePhaze24x7)", "BluePhaze24x7 3D/PBR"),
+            "BP3D_AssetPacker": ("Game-Ready Asset Packer & QC (BluePhaze24x7)", "BluePhaze24x7 3D/Export"),
         }
         self.assertEqual(set(M), set(expected))
         for key, (display, category) in expected.items():
@@ -60,6 +62,37 @@ class TestRegistration(unittest.TestCase):
             self.assertTrue(callable(getattr(cls(), cls.FUNCTION)))
             self.assertEqual(len(cls.RETURN_TYPES), len(cls.RETURN_NAMES))
             cls.INPUT_TYPES()
+
+
+class TestMarigoldMaps(unittest.TestCase):
+    def test_linear_material_channel_order(self):
+        extract = sys.modules[PKG + ".nodes.marigold_iid"]._material_maps
+        properties = {
+            "target_names": ["albedo", "material"],
+            "material": {"sub_target_names": ["roughness", "metallicity", None]},
+        }
+        prediction = torch.tensor([[0.2, 0.3, 0.4], [0.25, 0.75, 0.9]]).reshape(2, 3, 1, 1)
+        albedo, metallic, roughness = extract(prediction, properties, 1, 1)
+        torch.testing.assert_close(albedo[0, 0], torch.tensor([0.2, 0.3, 0.4]))
+        torch.testing.assert_close(metallic, torch.full((1, 1, 3), 0.75))
+        torch.testing.assert_close(roughness, torch.full((1, 1, 3), 0.25))
+        with self.assertRaisesRegex(ValueError, "prediction shape"):
+            extract(prediction, properties, 2, 1)
+
+    def test_weight_loading_aligns_clip_prefix_and_rejects_foreign_files(self):
+        from safetensors.torch import save_file
+        import tempfile
+
+        load = sys.modules[PKG + ".nodes.marigold_iid"]._load_weights
+        with tempfile.TemporaryDirectory() as folder:
+            good, bad = os.path.join(folder, "good.safetensors"), os.path.join(folder, "bad.safetensors")
+            save_file({"text_model.0.weight": torch.ones(2, 2), "text_model.0.bias": torch.ones(2)}, good)
+            save_file({"other.weight": torch.ones(2, 2)}, bad)
+            module = load(torch.nn.Sequential(torch.nn.Linear(2, 2)), good)
+            self.assertEqual(module[0].weight.dtype, torch.float16)
+            torch.testing.assert_close(module[0].bias, torch.ones(2, dtype=torch.float16))
+            with self.assertRaisesRegex(ValueError, "does not match the Marigold IID"):
+                load(torch.nn.Sequential(torch.nn.Linear(2, 2)), bad)
 
 
 class TestMaskCleanup(unittest.TestCase):
@@ -194,6 +227,30 @@ class TestOrthoViewAlign(unittest.TestCase):
         two_d = M["BP3D_OrthoViewAlign"]().align(img, mask[0], 0.83, 256, "gray")
         self.assertEqual(two_d[1].shape, (4, 256, 256))
 
+    def test_mesh_fit_matches_projected_box_per_view_and_rejects_count_mismatch(self):
+        module = sys.modules[PKG + ".nodes.ortho_view_align"]
+        original = module.mesh_view_boxes
+        boxes = [(20.0, 240.0, 100.0, 180.0), (-30.0, 200.0, 40.0, 120.0)]  # second box overflows the top
+        module.mesh_view_boxes = lambda mesh, cams, size: boxes
+        try:
+            img, mask = self._scene(b=2)
+            a_img, a_mask, p1, *_ = M["BP3D_OrthoViewAlign"]().align(
+                img, mask, 0.83, 256, "black", img.clone(), mesh=object(), camera_info=object())
+            y0, y1, x0, x1 = bbox(a_mask[0])
+            self.assertLessEqual(abs(y0 - 20), 1)
+            self.assertLessEqual(abs(y1 - 240), 1)
+            self.assertLessEqual(abs((x0 + x1) / 2 - 140), 1)
+            y0, y1, x0, x1 = bbox(a_mask[1])
+            self.assertEqual(y0, 0)
+            self.assertLessEqual(abs(y1 - 200), 1)
+            self.assertLessEqual(abs((x0 + x1) / 2 - 80), 1)
+            self.assertTrue(torch.allclose(p1, a_img, atol=1e-6))
+            with self.assertRaises(ValueError):
+                M["BP3D_OrthoViewAlign"]().align(img[:1], mask[:1], 0.83, 256, "black",
+                                                 mesh=object(), camera_info=object())
+        finally:
+            module.mesh_view_boxes = original
+
 
 class TestFrequencyDelight(unittest.TestCase):
     def test_preserves_high_frequency_and_lifts_low_frequency(self):
@@ -299,6 +356,119 @@ class TestEmissionExtractor(unittest.TestCase):
         boosted, _ = M["BP3D_EmissionExtractor"]().extract(img, mask, 0.72, 0.45, 2.0)
         self.assertLessEqual(float(boosted.max()), 1.0)
         self.assertAlmostEqual(float(boosted[0, 15, 15, 0]), 0.2, places=5)
+
+
+class TestAssetPacker(unittest.TestCase):
+    def _cube_mesh(self):
+        import types
+        import trimesh
+
+        box = trimesh.creation.box(extents=(1.0, 2.0, 1.0))
+        # Center at y=0 initially -> y in [-1, 1]
+        v = torch.from_numpy(box.vertices.astype("float32")).unsqueeze(0)
+        f = torch.from_numpy(box.faces.astype("int32")).unsqueeze(0)
+        uv = torch.zeros((1, len(box.vertices), 2), dtype=torch.float32)
+        uv[0, :, 0] = (v[0, :, 0] + 0.5)
+        uv[0, :, 1] = (v[0, :, 1] + 1.0) * 0.5
+        return types.SimpleNamespace(vertices=v, faces=f, uvs=uv, normals=None, tangents=None)
+
+    def test_packs_full_pbr_glb_unity_maskmap_and_qc(self):
+        import json
+        import tempfile
+        import pygltflib
+        import trimesh
+
+        mesh = self._cube_mesh()
+        bc = solid(16, 16, (0.8, 0.2, 0.2))
+        met = solid(16, 16, (0.9, 0.9, 0.9))
+        rgh = solid(16, 16, (0.3, 0.3, 0.3))
+        occ = solid(16, 16, (0.7, 0.7, 0.7))
+        nrm = solid(16, 16, (0.5, 0.75, 1.0))
+        emi = solid(16, 16, (0.0, 0.8, 1.0))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            old_cwd = os.getcwd()
+            os.chdir(tmp)
+            try:
+                glb_path, mask_map, qc_str = M["BP3D_AssetPacker"]().pack(
+                    mesh=mesh,
+                    filename_prefix="test/CubeAsset",
+                    normal_convention="OpenGL (+Y, glTF/Unity)",
+                    normalize_transform=True,
+                    target_height_meters=1.5,
+                    emissive_strength=1.0,
+                    base_color=bc,
+                    metallic=met,
+                    roughness=rgh,
+                    normal_map=nrm,
+                    occlusion=occ,
+                    emission=emi,
+                )
+                self.assertTrue(os.path.isfile(glb_path))
+                gltf = pygltflib.GLTF2().load(glb_path)
+                mat = gltf.materials[0]
+                self.assertIsNotNone(mat.pbrMetallicRoughness.baseColorTexture)
+                self.assertIsNotNone(mat.pbrMetallicRoughness.metallicRoughnessTexture)
+                self.assertIsNotNone(mat.occlusionTexture)
+                self.assertIsNotNone(mat.normalTexture)
+                self.assertIsNotNone(mat.emissiveTexture)
+
+                loaded = trimesh.load(glb_path, force="mesh")
+                self.assertAlmostEqual(float(loaded.bounds[0][1]), 0.0, places=4)
+                self.assertAlmostEqual(float(loaded.bounds[1][1]), 1.5, places=4)
+
+                # Unity MaskMap: R=Metallic(0.9), G=AO(0.7), B=0, A=1-Roughness(0.7)
+                self.assertEqual(mask_map.shape, (1, 16, 16, 4))
+                self.assertAlmostEqual(float(mask_map[0, 0, 0, 0]), 0.9, places=4)
+                self.assertAlmostEqual(float(mask_map[0, 0, 0, 1]), 0.7, places=4)
+                self.assertAlmostEqual(float(mask_map[0, 0, 0, 2]), 0.0, places=4)
+                self.assertAlmostEqual(float(mask_map[0, 0, 0, 3]), 0.7, places=4)
+
+                qc = json.loads(qc_str)
+                self.assertEqual(qc["verdict"], "PASS")
+                self.assertTrue(qc["watertight"])
+                self.assertTrue(all(qc["embedded_textures"].values()))
+            finally:
+                os.chdir(old_cwd)
+
+    def test_black_emission_omitted_and_directx_flips_normal_g(self):
+        import json
+        import tempfile
+        import pygltflib
+        from PIL import Image
+        import io
+
+        mesh = self._cube_mesh()
+        nrm = solid(8, 8, (0.5, 0.25, 1.0))
+        black_emi = solid(8, 8, (0.0, 0.0, 0.0))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            old_cwd = os.getcwd()
+            os.chdir(tmp)
+            try:
+                glb_path, _, qc_str = M["BP3D_AssetPacker"]().pack(
+                    mesh=mesh,
+                    filename_prefix="test/DXAsset",
+                    normal_convention="DirectX (-Y, Unreal)",
+                    normalize_transform=False,
+                    target_height_meters=0.0,
+                    emissive_strength=1.0,
+                    base_color=solid(8, 8, (0.5, 0.5, 0.5)),
+                    normal_map=nrm,
+                    emission=black_emi,
+                )
+                qc = json.loads(qc_str)
+                self.assertFalse(qc["embedded_textures"]["emission"])
+                gltf = pygltflib.GLTF2().load(glb_path)
+                self.assertIsNone(gltf.materials[0].emissiveTexture)
+                # Inspect embedded normal PNG G channel (1.0 - 0.25 = 0.75 -> ~191)
+                norm_img_idx = gltf.textures[gltf.materials[0].normalTexture.index].source
+                bv = gltf.bufferViews[gltf.images[norm_img_idx].bufferView]
+                blob = gltf.binary_blob()[bv.byteOffset : bv.byteOffset + bv.byteLength]
+                arr = list(Image.open(io.BytesIO(blob)).getdata())[0]
+                self.assertGreater(arr[1], 180)
+            finally:
+                os.chdir(old_cwd)
 
 
 if __name__ == "__main__":

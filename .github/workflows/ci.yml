@@ -1,0 +1,38 @@
+name: CI — Validate Workflows & Nodes
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate-workflows:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate workflow schemas and commercial-safe manifest
+        run: python -m unittest tests.test_validate_workflow -v
+      - name: Smoke-test preflight helper CLI
+        run: python scripts/preflight_check.py --help
+
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install CPU PyTorch and node dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install --index-url https://download.pytorch.org/whl/cpu torch
+          pip install numpy Pillow safetensors trimesh pygltflib
+      - name: Run BP3D CPU unit tests
+        run: python tests/test_nodes.py -v

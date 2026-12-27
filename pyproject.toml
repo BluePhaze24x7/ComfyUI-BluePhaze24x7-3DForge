@@ -1,11 +1,18 @@
 [project]
 name = "comfyui-bluephaze24x7-3dforge"
-description = "Commercial-safe 3D character/asset generation helpers for ComfyUI: mask cleanup, orthographic view alignment, frequency-separated delighting, PBR metallic/roughness calibration and emission extraction."
-version = "0.1.0"
+description = "Commercial-safe ComfyUI 3D game-asset pipeline nodes and v2.0 templates: mask cleanup, orthographic view alignment, frequency-separated delighting, PBR metallic/roughness calibration, emission extraction, Marigold IID, and game-ready GLB/Unity MaskMap asset packing."
+version = "2.0.0"
 license = { file = "LICENSE" }
 readme = "README.md"
 requires-python = ">=3.10"
-dependencies = []
+dependencies = [
+    "trimesh",
+    "pygltflib",
+    "Pillow",
+    "diffusers>=0.35",
+    "accelerate",
+    "transformers",
+]
 classifiers = [
     "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
@@ -18,5 +25,7 @@ Repository = "https://github.com/BluePhaze24x7/ComfyUI-BluePhaze24x7-3DForge"
 [tool.comfy]
 PublisherId = "bluephaze24x7"
 DisplayName = "BluePhaze24x7 3D Forge"
+# Optional: URL to a square PNG icon (max 400x400 px), e.g.:
+# Icon = "https://raw.githubusercontent.com/BluePhaze24x7/ComfyUI-BluePhaze24x7-3DForge/main/assets/icon.png"
 Icon = ""
-includes = []
+includes = ["example_workflows/"]
