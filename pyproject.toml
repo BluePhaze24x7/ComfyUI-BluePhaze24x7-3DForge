@@ -1,7 +1,7 @@
 [project]
 name = "comfyui-bluephaze24x7-3dforge"
 description = "Commercial-safe ComfyUI 3D game-asset pipeline nodes and v2.0 templates: mask cleanup, orthographic view alignment, frequency-separated delighting, PBR metallic/roughness calibration, emission extraction, Marigold IID, and game-ready GLB/Unity MaskMap asset packing."
-version = "2.0.0"
+version = "2.0.1"
 license = { file = "LICENSE" }
 readme = "README.md"
 requires-python = ">=3.10"

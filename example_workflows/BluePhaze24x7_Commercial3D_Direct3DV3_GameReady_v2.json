@@ -1,13 +1,13 @@
 {
-  "last_node_id": 102,
-  "last_link_id": 190,
+  "last_node_id": 103,
+  "last_link_id": 191,
   "nodes": [
     {
       "id": 1,
       "type": "MarkdownNote",
       "pos": [
         0,
-        -315
+        -320
       ],
       "size": [
         810,
@@ -327,10 +327,10 @@
       "type": "CLIPTextEncode",
       "pos": [
         320,
-        250
+        210
       ],
       "size": [
-        255,
+        260,
         170
       ],
       "flags": {},
@@ -366,11 +366,11 @@
       "type": "CLIPTextEncode",
       "pos": [
         320,
-        425
+        440
       ],
       "size": [
-        248,
-        170
+        260,
+        260
       ],
       "flags": {},
       "order": 10,
@@ -404,7 +404,7 @@
       "type": "RandomNoise",
       "pos": [
         885,
-        570
+        600
       ],
       "size": [
         248,
@@ -754,7 +754,7 @@
       "type": "RandomNoise",
       "pos": [
         885,
-        950
+        980
       ],
       "size": [
         248,
@@ -1016,7 +1016,7 @@
       "type": "RandomNoise",
       "pos": [
         885,
-        1330
+        1360
       ],
       "size": [
         248,
@@ -1278,7 +1278,7 @@
       "type": "RandomNoise",
       "pos": [
         885,
-        1710
+        1740
       ],
       "size": [
         248,
@@ -1712,7 +1712,8 @@
             66,
             68,
             70,
-            72
+            72,
+            191
           ]
         }
       ],
@@ -1730,7 +1731,7 @@
       "id": 42,
       "type": "MarkdownNote",
       "pos": [
-        2556,
+        2656,
         68
       ],
       "size": [
@@ -1752,7 +1753,7 @@
       "id": 43,
       "type": "GetImageRangeFromBatch",
       "pos": [
-        2556,
+        2656,
         235
       ],
       "size": [
@@ -1805,7 +1806,7 @@
       "id": 44,
       "type": "GetImageRangeFromBatch",
       "pos": [
-        2556,
+        2656,
         385
       ],
       "size": [
@@ -1856,7 +1857,7 @@
       "id": 45,
       "type": "GetImageRangeFromBatch",
       "pos": [
-        2556,
+        2656,
         535
       ],
       "size": [
@@ -1907,7 +1908,7 @@
       "id": 46,
       "type": "GetImageRangeFromBatch",
       "pos": [
-        2556,
+        2656,
         685
       ],
       "size": [
@@ -1958,7 +1959,7 @@
       "id": 47,
       "type": "VecShapeModelLoader",
       "pos": [
-        2556,
+        2656,
         855
       ],
       "size": [
@@ -2022,7 +2023,7 @@
       "id": 48,
       "type": "VecShapeImageToMesh",
       "pos": [
-        2830,
+        2930,
         235
       ],
       "size": [
@@ -2082,7 +2083,7 @@
       "id": 49,
       "type": "CLIPVisionLoader",
       "pos": [
-        2830,
+        2930,
         535
       ],
       "size": [
@@ -2121,7 +2122,7 @@
       "id": 50,
       "type": "Direct3DV3Conditioning",
       "pos": [
-        3104,
+        3204,
         235
       ],
       "size": [
@@ -2219,7 +2220,7 @@
       "id": 51,
       "type": "UNETLoader",
       "pos": [
-        3380,
+        3480,
         560
       ],
       "size": [
@@ -2259,7 +2260,7 @@
       "id": 52,
       "type": "KSampler",
       "pos": [
-        3380,
+        3480,
         250
       ],
       "size": [
@@ -2318,7 +2319,7 @@
       "id": 53,
       "type": "Direct3DV3UpsampleStage",
       "pos": [
-        3654,
+        3754,
         250
       ],
       "size": [
@@ -2375,7 +2376,7 @@
       "id": 54,
       "type": "UNETLoader",
       "pos": [
-        3930,
+        4030,
         560
       ],
       "size": [
@@ -2415,7 +2416,7 @@
       "id": 55,
       "type": "KSampler",
       "pos": [
-        3930,
+        4030,
         250
       ],
       "size": [
@@ -2474,7 +2475,7 @@
       "id": 56,
       "type": "Direct3DV3Decode",
       "pos": [
-        3930,
+        4030,
         710
       ],
       "size": [
@@ -2510,7 +2511,7 @@
       "id": 57,
       "type": "WeldVertices",
       "pos": [
-        3930,
+        4030,
         835
       ],
       "size": [
@@ -2549,7 +2550,7 @@
       "id": 58,
       "type": "MeshSmoothNormals",
       "pos": [
-        3930,
+        4030,
         1000
       ],
       "size": [
@@ -2590,7 +2591,7 @@
       "id": 59,
       "type": "MarkdownNote",
       "pos": [
-        4486,
+        4676,
         68
       ],
       "size": [
@@ -2612,7 +2613,7 @@
       "id": 60,
       "type": "MarkdownNote",
       "pos": [
-        4486,
+        4676,
         780
       ],
       "size": [
@@ -2634,7 +2635,7 @@
       "id": 61,
       "type": "BP3D_MarigoldIID",
       "pos": [
-        4486,
+        4676,
         240
       ],
       "size": [
@@ -2707,7 +2708,7 @@
       "id": 62,
       "type": "BP3D_FrequencyDelight",
       "pos": [
-        4763,
+        4953,
         240
       ],
       "size": [
@@ -2752,7 +2753,7 @@
       "id": 63,
       "type": "BP3D_PBRCalibrator",
       "pos": [
-        5040,
+        5230,
         240
       ],
       "size": [
@@ -2818,7 +2819,7 @@
       "id": 64,
       "type": "BP3D_EmissionExtractor",
       "pos": [
-        5040,
+        5230,
         620
       ],
       "size": [
@@ -2859,8 +2860,8 @@
         "Node name for S&R": "BP3D_EmissionExtractor"
       },
       "widgets_values": [
-        0.72,
-        0.45,
+        0.8,
+        0.55,
         1.0
       ]
     },
@@ -2868,11 +2869,11 @@
       "id": 65,
       "type": "MarkdownNote",
       "pos": [
-        5691,
+        5880,
         68
       ],
       "size": [
-        650,
+        820,
         124
       ],
       "flags": {},
@@ -2890,12 +2891,12 @@
       "id": 66,
       "type": "BP3D_OrthoViewAlign",
       "pos": [
-        5691,
+        5880,
         240
       ],
       "size": [
-        248,
-        218
+        300,
+        260
       ],
       "flags": {},
       "order": 65,
@@ -2991,12 +2992,12 @@
       "id": 67,
       "type": "UnwrapMesh",
       "pos": [
-        5691,
-        565
+        3850,
+        1260
       ],
       "size": [
-        248,
-        155
+        260,
+        160
       ],
       "flags": {},
       "order": 66,
@@ -3040,12 +3041,12 @@
       "id": 68,
       "type": "CreateCameraInfo",
       "pos": [
-        5691,
-        800
+        5880,
+        560
       ],
       "size": [
-        248,
-        302
+        300,
+        620
       ],
       "flags": {},
       "order": 67,
@@ -3088,12 +3089,12 @@
       "id": 69,
       "type": "CreateCameraOrbit",
       "pos": [
-        5970,
-        800
+        5880,
+        1240
       ],
       "size": [
-        248,
-        155
+        300,
+        200
       ],
       "flags": {},
       "order": 68,
@@ -3135,12 +3136,12 @@
       "id": 70,
       "type": "BakeTextureFromViews",
       "pos": [
-        6247,
+        6240,
         240
       ],
       "size": [
-        248,
-        197
+        280,
+        210
       ],
       "flags": {},
       "order": 69,
@@ -3197,12 +3198,12 @@
       "id": 71,
       "type": "SaveImage",
       "pos": [
-        6524,
+        6580,
         240
       ],
       "size": [
-        248,
-        92
+        240,
+        260
       ],
       "flags": {},
       "order": 70,
@@ -3233,12 +3234,12 @@
       "id": 72,
       "type": "BakeTextureFromViews",
       "pos": [
-        6247,
-        490
+        6240,
+        540
       ],
       "size": [
-        248,
-        197
+        280,
+        210
       ],
       "flags": {},
       "order": 71,
@@ -3295,12 +3296,12 @@
       "id": 73,
       "type": "SaveImage",
       "pos": [
-        6524,
-        490
+        6580,
+        540
       ],
       "size": [
-        248,
-        92
+        240,
+        260
       ],
       "flags": {},
       "order": 72,
@@ -3331,12 +3332,12 @@
       "id": 74,
       "type": "BakeTextureFromViews",
       "pos": [
-        6247,
-        740
+        6240,
+        840
       ],
       "size": [
-        248,
-        197
+        280,
+        210
       ],
       "flags": {},
       "order": 73,
@@ -3393,12 +3394,12 @@
       "id": 75,
       "type": "SaveImage",
       "pos": [
-        6524,
-        740
+        6580,
+        840
       ],
       "size": [
-        248,
-        92
+        240,
+        260
       ],
       "flags": {},
       "order": 74,
@@ -3429,12 +3430,12 @@
       "id": 76,
       "type": "BakeTextureFromViews",
       "pos": [
-        6247,
-        990
+        6240,
+        1140
       ],
       "size": [
-        248,
-        197
+        280,
+        210
       ],
       "flags": {},
       "order": 75,
@@ -3490,12 +3491,12 @@
       "id": 77,
       "type": "SaveImage",
       "pos": [
-        6524,
-        990
+        6580,
+        1140
       ],
       "size": [
-        248,
-        92
+        240,
+        260
       ],
       "flags": {},
       "order": 76,
@@ -3526,12 +3527,12 @@
       "id": 78,
       "type": "ApplyTextureToMesh",
       "pos": [
-        6801,
+        6880,
         240
       ],
       "size": [
-        248,
-        176
+        340,
+        200
       ],
       "flags": {},
       "order": 77,
@@ -3587,12 +3588,12 @@
       "id": 79,
       "type": "SaveGLB",
       "pos": [
-        7078,
+        7280,
         240
       ],
       "size": [
-        248,
-        92
+        600,
+        620
       ],
       "flags": {},
       "order": 78,
@@ -3617,12 +3618,12 @@
       "id": 91,
       "type": "MarkdownNote",
       "pos": [
-        5691,
-        1810
+        5880,
+        2060
       ],
       "size": [
-        1770,
-        220
+        1960,
+        240
       ],
       "flags": {},
       "order": 90,
@@ -3639,12 +3640,12 @@
       "id": 92,
       "type": "FillHoles",
       "pos": [
-        2980,
-        740
+        2656,
+        1260
       ],
       "size": [
         260,
-        130
+        140
       ],
       "flags": {},
       "order": 92,
@@ -3712,12 +3713,12 @@
       "id": 93,
       "type": "DecimateMesh",
       "pos": [
-        3340,
-        740
+        2960,
+        1260
       ],
       "size": [
         290,
-        110
+        120
       ],
       "flags": {},
       "order": 93,
@@ -3767,12 +3768,12 @@
       "id": 94,
       "type": "WeldVertices",
       "pos": [
-        3660,
-        740
+        3290,
+        1260
       ],
       "size": [
         240,
-        82
+        100
       ],
       "flags": {},
       "order": 94,
@@ -3822,12 +3823,12 @@
       "id": 95,
       "type": "MeshSmoothNormals",
       "pos": [
-        3930,
-        740
+        3570,
+        1260
       ],
       "size": [
         240,
-        60
+        80
       ],
       "flags": {},
       "order": 95,
@@ -3868,12 +3869,12 @@
       "id": 96,
       "type": "BakeNormalMapFromMesh",
       "pos": [
-        4860,
-        1280
+        6240,
+        1440
       ],
       "size": [
         280,
-        110
+        160
       ],
       "flags": {},
       "order": 96,
@@ -3939,12 +3940,12 @@
       "id": 97,
       "type": "BakeAmbientOcclusion",
       "pos": [
-        4860,
-        1440
+        6240,
+        1740
       ],
       "size": [
         280,
-        150
+        180
       ],
       "flags": {},
       "order": 97,
@@ -4028,12 +4029,12 @@
       "id": 98,
       "type": "SaveImage",
       "pos": [
-        5200,
-        1280
+        6580,
+        1440
       ],
       "size": [
         240,
-        270
+        260
       ],
       "flags": {},
       "order": 98,
@@ -4072,12 +4073,12 @@
       "id": 99,
       "type": "SaveImage",
       "pos": [
-        5200,
-        1580
+        6580,
+        1740
       ],
       "size": [
         240,
-        270
+        260
       ],
       "flags": {},
       "order": 99,
@@ -4116,12 +4117,12 @@
       "id": 100,
       "type": "BP3D_AssetPacker",
       "pos": [
-        5520,
-        740
+        6880,
+        500
       ],
       "size": [
         340,
-        260
+        300
       ],
       "flags": {},
       "order": 100,
@@ -4238,12 +4239,12 @@
       "id": 101,
       "type": "SaveImage",
       "pos": [
-        5920,
-        820
+        6880,
+        860
       ],
       "size": [
-        260,
-        270
+        340,
+        280
       ],
       "flags": {},
       "order": 101,
@@ -4282,12 +4283,12 @@
       "id": 102,
       "type": "MarkdownNote",
       "pos": [
-        -200,
-        -240
+        850,
+        -320
       ],
       "size": [
-        560,
-        210
+        660,
+        260
       ],
       "flags": {},
       "order": 102,
@@ -4301,6 +4302,40 @@
       "widgets_values": [
         "### Direct3D-V3 Game-Ready PBR v2.0 (Commercial-Safe)\n- **When to use this template:** You want **4-view concept consistency** (FLUX.2 Klein 4B Apache-2.0) + **sharp sculpted relief** (Direct3D-V3 MIT) + **Marigold PBR**.\n- **When to use TRELLIS.2 v2 instead:** You have a single perspective image, want **360\u00b0 seamless O-Voxel PBR** with zero projection blind spots, and want ~2-3x faster runs.\n- **Polycount Guide (DecimateMesh):** 8,000-12,000 tris for props; 20,000-35,000 for hero characters.\n- **Export (BP3D_AssetPacker):** Embeds BaseColor, ORM, Normal, and Emission into one .glb, snaps pivot to Y=0, and emits UnityMaskMap.png + QC JSON."
       ]
+    },
+    {
+      "id": 103,
+      "type": "PreviewImage",
+      "pos": [
+        2000,
+        1460
+      ],
+      "size": [
+        500,
+        440
+      ],
+      "flags": {},
+      "order": 103,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 191
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": []
+        }
+      ],
+      "title": "Preview 4-View Turnaround (Masked)",
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "widgets_values": []
     }
   ],
   "links": [
@@ -5607,6 +5642,14 @@
       101,
       0,
       "IMAGE"
+    ],
+    [
+      191,
+      41,
+      1,
+      103,
+      0,
+      "IMAGE"
     ]
   ],
   "groups": [
@@ -5616,7 +5659,7 @@
       "bounding": [
         0,
         0,
-        2480,
+        2560,
         2060
       ],
       "color": "#266b80",
@@ -5625,11 +5668,11 @@
     },
     {
       "id": 2,
-      "title": "Group 2: Commercial-Safe 3D Geometry",
+      "title": "Group 2: Commercial-Safe 3D Geometry & Low-Poly Retopology",
       "bounding": [
-        2520,
+        2620,
         0,
-        1890,
+        1960,
         2060
       ],
       "color": "#596d39",
@@ -5640,9 +5683,9 @@
       "id": 3,
       "title": "Group 3: Camera-Space PBR Decomposition & Calibration",
       "bounding": [
-        4450,
+        4640,
         0,
-        1165,
+        1140,
         2060
       ],
       "color": "#8a5942",
@@ -5651,12 +5694,12 @@
     },
     {
       "id": 4,
-      "title": "Group 4: Aligned 4-View Texture Projection & Export",
+      "title": "Group 4: 4-View Alignment, 2K Baking & 3D Preview / Export",
       "bounding": [
-        5655,
+        5840,
         0,
-        1850,
-        2060
+        2120,
+        2360
       ],
       "color": "#675287",
       "font_size": 26,

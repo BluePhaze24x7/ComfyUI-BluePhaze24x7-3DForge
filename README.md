@@ -92,7 +92,7 @@ Open ComfyUI's **Browse Templates** menu (or load directly from `example_workflo
 * **`BluePhaze24x7_Commercial3D_Trellis2_GameReady_v2.json`** — **Fast Single-Image 360° Seamless O-Voxel PBR** (`BiRefNet` + `MoGe-2` FoV → `TRELLIS.2` MIT / `Pixal3D` MIT switch → `DecimateMesh` 25K → `BakeTextureFromVoxel` + Normal/AO → `BP3D_PBRCalibrator` + `BP3D_AssetPacker`).
 * **`BluePhaze24x7_Commercial3D_PBR_v1.json`** (and `D5_FaceProtection` / `D6_MeshFit`) — Legacy 1K high-poly v1.0 templates.
 
-See [USER_GUIDE_V2.md](USER_GUIDE_V2.md) for the full template decision matrix, node-by-node tuning guide, Unity/Unreal import checklist, and commercial license breakdown, and [PROMPT_GUIDE_V2.md](PROMPT_GUIDE_V2.md) for 3D-ready prompting templates and anti-patterns.
+See [USER_GUIDE_V2.md](USER_GUIDE_V2.md) for the full template decision matrix, node-by-node tuning guide, Unity/Unreal import checklist, and commercial license breakdown, [PROMPT_GUIDE_V2.md](PROMPT_GUIDE_V2.md) for 3D-ready prompting templates and anti-patterns, and [CHANGELOG.md](CHANGELOG.md) for release notes.
 
 The graph can generate a turnaround from its front-view prompt. To use a
 concept image instead, follow the Group 1 note in the graph: choose a square
